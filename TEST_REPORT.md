@@ -4,7 +4,7 @@
 
 云端 git rev-parse --show-toplevel 返回 /workspace/nake-game，git status -sb 为 No commits yet on work，git log -1 提示没有提交。git ls-remote 对 origin 和规范 URL 均退出 0 且无输出。node -v 为 v24.22.3，npm -v 为 11.19.1。GitHub 身份核验见 [进度](STATUS.md)。文档一致性、提交和远端复查见本次交付回执。
 
-## 测试矩阵（M4 回归 A–D，B 为模拟，E 工程验证，F–G 待测）
+## 测试矩阵（M5 回归 A–F，B 为模拟，E 工程验证，G 未测）
 
 M0 没有应用、依赖或测试脚本。后续每条记录日期、SHA、设备和浏览器版本、种子、步骤、预期、实际、截图或日志、缺陷及复测状态。桌面 Chrome、Firefox、Safari 覆盖 1366×768，手机 iOS Safari、Android Chrome 真机覆盖横竖屏，另模拟 320×568、390×844 及旋转。无真机时标注未测与原因，模拟结果单列，不计为真机通过。外部试玩未安排时同样标注未测。两者不阻断 M4、M5，最终由用户验收。
 
@@ -172,7 +172,7 @@ SHA-256
 - Snake-M3.html fa28346e2f0dff12c0000e3da02b6c834ae8e643de3344c490797e74a05cf6c6
 - Snake-M3-dist.zip 5659c7a147618b001538c94c02c8187ad709063df4bfa142791c68de0ba2663e
 
-## M4 · 2026-12-31 · 待总指挥工程复核
+## M4 · 2026-12-31 · 已通过，PR #4 已合并
 
 代码和测试 679cdbc6e33114ed292ded2e4e4ebb6997bb407e，基线 2187e3c。Linux，Node 24.22.3，npm 11.19.1，Python Playwright 调系统 Chromium 156.0.8078.79。无新增项目依赖。默认 npm ci 因缓存目录 mkdir ENOENT 失败，npm ci --cache /tmp/m4cache 退出 0，安装 42 包，保留 esbuild 安装脚本警告，未扩大权限。npm run typecheck、npm test、npm run build 均退出 0。3 文件 25 项单测全部通过，含 C 组规则和档案。Vite 7.3.8 转换 13 模块，HTML 3.59 kB、CSS 5.98 kB、JS 17.72 kB。
 
@@ -203,3 +203,35 @@ a41a2cc0b741efeaf9102b627e0038cea55b28713707b652c5cde0873baad760  Snake-M4.zip
 |python tests/celebration.py|2/2。固定行列路线，控制 RAF、空位和事件随机序列，经开始按钮及方向输入触发丰收，横屏横幅在侧栏内。满盘均得 11860 分，长度 400。正常有连击浮字与 28 片纸花，减动无浮字及纸花|
 
 生产入口上述五个脚本同样全部退出 0（21/21）。python tests/desktop.py 退出 0（2/2，随机 0 与 0.435，含尾格、10 秒暂停、撞墙、自撞、重开和重载），python tests/rescue.py 退出 0（1/1，随机 .478、.95 后恒 0，55 分 4 币护身选上）。合计 24/24 浏览器场景。python tests/palette.py 退出 0，按 WCAG 相对亮度计算 9 组指定色值，文字样本最低 6.49:1，焦点样本 5.28:1，图形描边 10.12:1。此项仅覆盖列出的配色。
+
+## M5 · 2026-12-31 · 代码 bde140b8922b81041874b304caf79c266b3b2043
+
+M4 由总指挥复核通过，PR #4 合并点 a31d9b17e099a679c0a97b3d520b765299b227b9。初检本地 work 干净，origin main 同点。m5-release 未改 src、入口或锁文件。按[手册](docs/RELEASE.md)执行，Linux Debian 13，Node 24.22.3、npm 11.19.1、Python 3.12.14、Playwright 1.62.0、系统 Chromium 156.0.8078.79 无头模式。
+
+### 安装与复测
+
+默认缓存创建失败 ENOENT，改用可写临时 npm_config_cache 后 npm ci 成功。在代码提交的 git archive 干净目录再次 npm ci 安装 42 包，typecheck、Vitest 3 文件 25/25、build 均成功。Vite 7.3.8。重建 dist 递归 diff 及 ZIP cmp 一致。npm audit 报告 0 项漏洞，npm install-scripts ls 提醒 esbuild 0.28.2 postinstall 尚无 allowScripts 配置，未修改权限。gitleaks 未安装，检查跟踪文件名及源码、测试、依赖清单、dist 和单页中的常见私钥、GitHub/AWS 令牌与密码赋值模式，未发现匹配。此项非完整历史或供应链审计。
+
+F 初版直接将 list.append 注册到 Playwright 报 AttributeError，改用 lambda。随后生产 CSS 的状态与字节联合断言失败，日志没有区分两者。增加路由禁缓存并打印失败状态，保留原断言，重跑成功。未调整产品资源或放宽校验。
+
+### 回归范围
+
+- A–E 沿用上节 M4 脚本、种子及断言。生产 mobile 2、wardrobe 7、experience 5、controls 5、celebration 2、desktop 2、rescue 1，24/24。指定配色 9/9，最低文字 6.49、焦点 5.28、描边 10.12。C 的概率、时间边界、旧尾、护身、奖励和存储异常主要由纯逻辑单测覆盖，浏览器满盘两次均 11860 分、长度 400。B 覆盖 320×568、390×844 及旋转，隐藏与缩放为模拟。D 覆盖七款切换、双扣保护及跨标签停写。E 验证焦点、DOM 播报、按钮几何和 Web Audio 调用。
+- HTTP 单页复测 mobile 2、wardrobe 7、experience 5、controls 5、celebration 2，21/21。最终版 npm run test:e2e 两入口均退出 0。
+- F 在 1366×768 桌面、390×844 和 844×390 触屏模拟从 /snake-game/ 直达并刷新，三组均返回 200，实际响应集合仅入口与子目录 JS、CSS，每次逐字节匹配。HTTP 单页只请求自身。固定随机 0，点击或触摸开局，均吃到首颗得 10 分长 4、撞墙新纪录。F 监听的请求失败、控制台 error 和 pageerror 均为零。各入口新增 3 组，不计入 M4 场景数。
+- 目检生产截图 desktop.png、portrait.png、landscape.png、wardrobe.png，桌面侧栏、竖屏下置键、横屏右置键和七款衣橱均可见，棋盘未被遮挡。844×390 暂停焦点框紧邻连击秒数，保留为真机复核项。
+- Playwright 启动 Firefox 1538、WebKit 2336 均提示对应构建可执行文件不存在，PATH 无 Firefox，未安装额外浏览器。构建号不代表实测版本。WebKit 引擎测试也不能替代 Safari。file:// 直开被 ERR_BLOCKED_BY_ADMINISTRATOR 拦截。未验证品牌 Chrome、Safari、iOS/Android 真机、系统后台、原生菜单缩放、真实读屏、听感和外部试玩。G 与实际 Pages 未运行。
+
+### 候选 SHA-256
+
+打包脚本从同一 dist 替换两个资源标签，核对内联源字节，校验 ZIP 成员清单、CRC 和逐项内容。树摘要为手册命令生成的清单摘要。
+
+```
+6e5bd0e3e6a50761e2388f72a224ee6bc5b3526290cc15549b6f11e525ddcaf4 dist/index.html
+45a2b955c2e55137e1b721d6028742ea3293f6dc221bbd0d7b48f239831758bd dist/assets/index-CpbZS668.js
+6a00788baaec53ddfd4a70cdb7b546fa804ca721cdc827485772734f7ec97f45 dist/assets/index-Z5I8I3cV.css
+2817b8d41da8ed767f71c5ebc20ba983ac30a5a5529edd072f962376c2983c24 Snake-M5.html
+7d5ce6b11b2aa4cb1d2a1a47438e48c5557b1e41850b751571923bc74f0e7992 README.txt
+604e7d797b371502bd144505e11edf07da38ce1522499c1950e1f2ad2403e644 Snake-M5.zip
+cd96e4b3456e71828a092a1b1687b05db9564f384958b6e57e413c31e9dbe0fc dist tree
+```
