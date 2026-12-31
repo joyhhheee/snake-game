@@ -59,3 +59,7 @@ PR #8 已合并至 ef630bae2be6e4d6b2c619e93e33057c75ee1f25。总指挥通过独
 ## V1.1 · 工程已通过并合并，待发布授权与用户体验
 
 PR #10 已合并至 a435d9a7920ba6977134178bacd64013f1f7af43。docs/v1.1-ready 分支仅记录[复建及回滚依据](TEST_REPORT.md)。离线候选已交付，未取得 V1.1 公开部署授权，Pages 工作流仍固定 V1.0。恢复时核对远端与授权范围。
+
+## V1.1 · D-008 已授权，待总指挥核对合并及发布指令
+
+release/v1.1-pages 基于 PR #11 合并点 07bacea7086bd444d58baed84cdbda3a03bebd46。仅替换工作流内两处源码 SHA 和一处清单摘要。保留手动触发、全部 Action 固定版本及校验、默认空权限、构建 contents: read 和部署 pages: write、id-token: write。本阶段未触发部署。
