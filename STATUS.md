@@ -13,7 +13,7 @@ M0 已通过总指挥复核。2026-12-31 09:53 CST（UTC+8），产品负责人�
 
 ## 阶段进度
 
-M1 桌面基础版已实现并完成 [A 组验证](TEST_REPORT.md)，总指挥已复核，PR #1 已合并至 main（35e458c95e8c6112a30c9dd1fcf448a98616ae6e）。M2 已通过总指挥工程验收，PR #2 已合并至 main（e27cf2601da510a0f7f5854a6e2a6e997375247d）。M3 总指挥工程验收通过，PR #3 已合并（2187e3ccaafecb4b6c6861616e81958def08e5c9）。M4 通过总指挥复核，PR #4 已合并。M5 总指挥工程验收通过，PR #5 已合并至 main（1349a5f9bf571f78f8c84a8dba94458c94d4ebe6）。M6 已获限定试玩发布授权，未上线，待最终体验验收。禁止额外费用、扩大权限。当前 origin 为 joyhhheee/snake-game，仓库 ID 1518844216。
+M1 桌面基础版已实现并完成 [A 组验证](TEST_REPORT.md)，总指挥已复核，PR #1 已合并至 main（35e458c95e8c6112a30c9dd1fcf448a98616ae6e）。M2 已通过总指挥工程验收，PR #2 已合并至 main（e27cf2601da510a0f7f5854a6e2a6e997375247d）。M3 总指挥工程验收通过，PR #3 已合并（2187e3ccaafecb4b6c6861616e81958def08e5c9）。M4 通过总指挥复核，PR #4 已合并。M5 总指挥工程验收通过，PR #5 已合并至 main（1349a5f9bf571f78f8c84a8dba94458c94d4ebe6）。M6 已获限定试玩发布授权，GitHub 部署成功，待线上 G 与最终体验验收。禁止额外费用、扩大权限。当前 origin 为 joyhhheee/snake-game，仓库 ID 1518844216。
 
 ## M0 初检历史
 
@@ -35,6 +35,10 @@ feature/m3-wardrobe 基于 M2 合并点。d0ea525 规则及档案，00e5d13 页�
 
 m5-release 基于 M4 合并点 a31d9b17e099a679c0a97b3d520b765299b227b9，M4 报告 f95d4da0003bc0ae9b31c2796e8d78464c6f78f3。此后仅文档。已完成 A–F 工程回归与候选打包，见[报告](TEST_REPORT.md)。无已知玩法阻塞。真机及其他引擎、听感、读屏未验证。恢复先核对 git status、远端 SHA 和 PR，按[手册](docs/RELEASE.md)重建校验，必要时回退至 M4。总指挥已复核代码、测试脚本、报告与交付物记录，PR #5 已合并；候选制品已交用户。2026-12-31 10:33 CST，已发出 L3 公开 Pages 试玩部署授权请求（无费用、仅静态文件、最小工作流权限），10:35:37 已收到明确授权；最终体验验收另行确认。未部署。
 
-## M6 · 2026-12-31 · 工作流已合并，Pages 配置受阻
+## M6 · 2026-12-31 · 工作流合并后首次尝试（历史）
 
 D-005 已批准。m6-pages 基于 main 37ffa154b0f08d9b2b62ac75ef5a7fce2a0fd5a7，工作流提交 3a6945884bd6050e0b5adda375607ce043d584ae。M5 合并源码重建一致。PR #6 已合并到 9c18ad62a75693019c14e5a06d2108a237aaebf4。创建 Pages 返回 HTTP 403，未启用、未触发。m6-online 测试修正 683abb85ddb86c17bd7148ab5da0eae825f604cb。恢复时核对远端、工作树及[手册](docs/RELEASE.md)，先确认 Pages 来源及是否已有运行，避免重复发布。线上 G 与最终用户验收待办。
+
+## M6 · 10:54:09 CST · 当前检查点
+
+m6-evidence 基于 PR #7 合并点 bba393e91d918ccd82b02a40e793883f77ab8a0b。用户已完成设置与触发，GitHub 部署成功。云环境 HTTPS 隧道受阻，见[报告](TEST_REPORT.md)。恢复只复核现有部署并按手册重跑线上测试，不重复触发。待最终体验确认。
