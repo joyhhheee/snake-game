@@ -328,3 +328,11 @@ V1.1 清单及其 SHA-256（审批用树摘要）如下。
 GitHub API 返回公开仓库 1518844216，默认分支 main，has_pages 为 true。Pages public 为 true，build_type 为 workflow，地址与 D-008 一致，status 字段为 null。工作流 475146082 active。仓库仅一条运行 52889681388，completed / success，唯一部署 8975460458 最新状态 success，未发现排队或运行中的发布。该快照不代表新版上线。
 
 对比 main，工作流仅三行固定值替换。复用合并点复建目录按原算法重算清单摘要，与 D-008 一致。本轮未执行 Actions、线上冒烟或回滚。
+
+## V1.1 · 2026-12-31 14:43:41 CST · D-008 发布
+
+核对公开仓库 1518844216、main e5b26407beb75aceaeeed3471c78d10d212afc0e 与 PR #12 文件树一致。Pages 为公开 workflow 模式，工作流 475146082 active。触发前仅旧版成功运行 52889681388，未见同版或在途发布。手动 dispatch main 一次。
+
+- [运行 52917928479](https://github.com/joyhhheee/snake-game/actions/runs/52917928479) completed / success。[构建 163830873436](https://github.com/joyhhheee/snake-game/actions/runs/52917928479/job/163830873436) 固定源码 a435d9a7920ba6977134178bacd64013f1f7af43。CLI 日志下载重定向受限，经 GitHub 连接器读取真实构建日志，36/36 通过，树摘要 067fc620ec29f2a3edba79310b77df12e9f2d86da367c3187e286c7b21208253 校验 dist.sha256: OK。
+- [发布 163830978290](https://github.com/joyhhheee/snake-game/actions/runs/52917928479/job/163830978290) success。GitHub 部署 8978807704 success，旧部署 8975460458 inactive。
+- [公开入口](https://joyhhheee.github.io/snake-game/) 在当前环境 curl CONNECT 403，复查仍为 403。python tests/e2e.py --production 在首次导航 ERR_TUNNEL_CONNECTION_FAILED。未能核对线上三文件字节、转向、加速、暂停、存档。此前本地回归见上文。无游戏故障证据，未回滚或重复触发。
