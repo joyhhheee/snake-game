@@ -509,7 +509,8 @@ test("逐款解锁、重复点击防扣、七皮切换及重载",()=>{
  shown(p,price+" 币")
  tapText(p,name)
  shown(p,"确认购买")
- shown(p,"余额 "+before.coins+" → "+(before.coins-price)+" 币")
+ assert.ok(p.labels.some(([text]) =>
+   text === "余额 "+before.coins+" 币 → "+(before.coins-price)+" 币"))
  assert.equal(storage.get(profileKey),JSON.stringify(before))
  tapText(p,"确认购买")
  shown(p,"已购买并装备"+name)
@@ -617,3 +618,40 @@ test("帮助分页含七种食物、炸弹、连击、暂停与本地保存",()=
  tapText(p,"上一页");shown(p,"奖励与存档")
  tapText(p,"返回");assert.equal(p.last(),"开始游戏")
 })
+
+for (const [w, h, inset, bottom, ratio] of [
+  [260, 520, 0, 520, 1],
+  [320, 568, 8, 548, 2],
+  [375, 812, 0, 778, 3],
+  [430, 932, 12, 898, 4],
+  [768, 1024, 24, 996, 2],
+]) {
+  test(`菜单触控和文字中心安全区 ${w}×${h}`, () => {
+    const p = boot(seed(30), ratio);
+    Object.assign(p.info, {
+      windowWidth: w, windowHeight: h,
+      safeArea: { left: inset, right: w - inset, top: 44, bottom },
+    });
+    p.labels.length = 0;
+    p.events.WindowResize();
+    function check() {
+      assert.ok(p.labels.length);
+      for (const [text, x, y] of p.labels) {
+        assert.ok(x > inset && x < w - inset && y > 80 && y < bottom, text);
+      }
+    }
+    check();
+    for (const action of [
+      "衣橱", "蜜桃", "取消", "蜜桃", "确认购买", "返回",
+      "设置", "静音 · 关", "返回", "玩法", "下一页", "下一页", "下一页", "返回",
+    ]) {
+      tapText(p, action);
+      check();
+    }
+    const data = JSON.parse(p.storage.get(profileKey));
+    assert.equal(data.coins, 0);
+    assert.equal(data.equipped, "peach");
+    assert.equal(data.muted, true);
+    assert.equal(p.last(), "开始游戏");
+  });
+}
