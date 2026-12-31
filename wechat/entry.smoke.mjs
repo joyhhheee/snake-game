@@ -25,13 +25,20 @@ test("小游戏入口和资源清单", () => {
     /\b(document|window|localStorage|AudioContext|require)\b/,
   );
 });
-function boot(storage = new Map(), ratio = 4) {
+function boot(storage = new Map(), ratio = 4, rolls = []) {
   const events = {},
     labels = [],
     calls = [],
     frames = [];
   let now = 0;
   const ctx = {
+    beginPath() {},
+    moveTo() {},
+    arcTo() {},
+    arc() {},
+    fill() {},
+    stroke() {},
+    closePath() {},
     fillRect() {},
     scale(x, y) {
       calls.push([x, y]);
@@ -73,6 +80,7 @@ function boot(storage = new Map(), ratio = 4) {
   };
   for (const name of [
     "TouchStart",
+    "TouchMove",
     "TouchEnd",
     "TouchCancel",
     "Hide",
@@ -86,6 +94,9 @@ function boot(storage = new Map(), ratio = 4) {
   }
   runInNewContext(js, {
     wx,
+    Math: Object.assign(Object.create(Math), {
+      random: () => rolls.shift() ?? 0,
+    }),
     Date: { now: () => now },
     requestAnimationFrame: (fn) => frames.push(fn),
   });
@@ -164,5 +175,127 @@ test("异常档案不覆盖、碰墙后重开", () => {
   assert.equal(p.last(), "再来一局");
   assert.equal(p.storage.get("snake-game:profile"), "{");
   p.touch(90);
+  assert.equal(p.last(), "加速100%");
+});
+test("重开和退出须确认，取消保持暂停，收益只入账一次", () => {
+  const p = boot();
+  p.touch(90);
+  for (let i = 0; i < 3; i++) p.advance(180);
+  p.touch(80);
+  p.touch(270, 680);
+  assert.equal(p.last(), "确认");
+  p.touch(80);
+  assert.equal(p.last(), "继续");
+  p.touch(270, 680);
+  p.touch(270);
+  assert.equal(p.last(), "加速100%");
+  assert.ok(p.labels.slice(-6).some(([t]) => t === "得分 0   ·   长度 3"));
+  p.touch(80);
+  p.touch(80, 680);
+  p.touch(270);
+  assert.equal(p.last(), "开始游戏");
+  assert.equal(JSON.parse(p.storage.get("snake-game:profile")).coins, 1);
+});
+test("多指、拖离再返回、边缘、跨界与失焦取消", () => {
+  const p = boot();
+  const a = { clientX: 55, clientY: 740, identifier: 0 };
+  const down = () => p.events.TouchStart({ touches: [a] });
+  const up = () => p.events.TouchEnd({ touches: [], changedTouches: [a] });
+  down();
+  p.events.TouchStart({ touches: [a, { ...a, identifier: 1 }] });
+  up();
+  assert.equal(p.last(), "开始游戏");
+  down();
+  p.events.TouchMove({ touches: [{ ...a, clientY: 650 }] });
+  up();
+  assert.equal(p.last(), "开始游戏");
+  down();
+  p.events.Hide();
+  p.events.Show();
+  up();
+  assert.equal(p.last(), "开始游戏");
+  p.touch(11, 716);
+  p.touch(12, 716, -1);
+  p.touch(363, 716);
+  assert.equal(p.last(), "开始游戏");
+  p.touch(12, 716);
+  p.touch(187, 730);
+  p.touch(300, 730, -15);
+  assert.equal(p.last(), "加速100%");
+  p.touch(362, 765);
+  assert.equal(p.last(), "加速中100%");
+});
+test("金桃心撞墙后护身，禁止向左，点向上继续", () => {
+  const p = boot(new Map(), 2, [0.478, 0.89]);
+  p.touch(90);
+  for (let i = 0; i < 11; i++) p.advance(180);
+  assert.deepEqual(
+    p.labels.slice(-2).map(([t]) => t),
+    ["上", "下"],
+  );
+  assert.equal(JSON.parse(p.storage.get("snake-game:profile")).coins, 4);
+  p.touch(200, 340, -50);
+  p.advance(9000);
+  assert.equal(p.last(), "下");
+  p.touch(75);
+  p.advance(180);
+  assert.equal(p.last(), "加速100%");
+});
+test("结算后返回首页保留记录，过小窗口不可误开局", () => {
+  const p = boot();
+  p.touch(90);
+  for (let i = 0; i < 11; i++) p.advance(180);
+  assert.ok(p.labels.slice(-8).some(([t]) => t === "新纪录！"));
+  p.touch(80, 680);
+  assert.equal(p.last(), "开始游戏");
+  p.info.windowHeight = 300;
+  p.events.WindowResize();
+  p.touch(90);
+  assert.equal(p.last(), "请竖屏打开");
+  p.info.windowHeight = 812;
+  p.events.WindowResize();
+  assert.equal(p.last(), "开始游戏");
+});
+
+test("从入口滑动走满 400 格，胜利后重开", () => {
+  // A cycle through every cell, with deterministic apples on the next square.
+  const route = [];
+  for (let y = 19; y >= 0; y--)
+    for (let i = 1; i < 20; i++) route.push(y * 20 + (y % 2 ? i : 20 - i));
+  for (let y = 0; y < 20; y++) route.push(y * 20);
+  route.push(...route.splice(0, route.indexOf(189)));
+  const occupied = new Set(route.slice(0, 4)),
+    rolls = [];
+  for (let i = 1; i <= 396; i++) {
+    occupied.add(route[i + 2]);
+    if (i % 5 === 0) rolls.push(0.99);
+    const free = Array.from({ length: 400 }, (_, n) => n).filter(
+      (n) => !occupied.has(n),
+    );
+    rolls.push((free.indexOf(route[i + 3]) + 0.5) / free.length, 0);
+    if (i % 3 === 0) rolls.push(0.99);
+  }
+  const p = boot(new Map(), 2, rolls);
+  p.touch(80);
+  let dir = 1;
+  for (let i = 1; i < 400; i++) {
+    const d = route[i] - route[i - 1];
+    if (d !== dir)
+      p.touch(
+        160,
+        310,
+        Math.abs(d) === 1 ? d * 40 : 0,
+        Math.abs(d) === 20 ? d * 2 : 0,
+      );
+    dir = d;
+    p.advance(Math.max(100, 180 - 10 * Math.floor(Math.max(0, i - 3) / 5)));
+  }
+  assert.equal(rolls.length, 0);
+  assert.ok(p.labels.slice(-8).some(([t]) => t === "填满棋盘！"));
+  assert.ok(
+    p.labels.slice(-8).some(([t]) => t === "得分 11860   ·   长度 400"),
+  );
+  assert.equal(JSON.parse(p.storage.get("snake-game:profile")).coins, 397);
+  p.touch(100);
   assert.equal(p.last(), "加速100%");
 });
