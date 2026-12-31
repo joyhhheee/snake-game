@@ -392,3 +392,9 @@ npm run wx:test
 - 实查云端 WX3 任务已完成安全停止；远端 `origin/wx/closet` 指向 `e19d1cdca28ef731a1e487f55b850f4944be6b0c`，本地已检出相同提交、工作树无改动。此为 Git 检查点核验，不是功能测试。
 - Windows PowerShell 可执行，Codex CLI 0.180.0；在正常授权的 Windows PowerShell 环境实测 `codex-ext --version` 成功。通过外部 Provider 发起一次只读 STATUS 验证，返回 HTTP 502 Bad Gateway / Upstream service temporarily unavailable，未完成读取模型响应、未修改游戏代码。未确认余额。未改变模型、账户、密钥或安全设置。
 - 功能结果沿用上节真实云端 WIP 测试：构建通过，生成入口 21/22，购买余额文字断言失败；WX3 未重新执行全量 Vitest、根类型检查和完整布局验收。微信开发者工具/真机/实际音效均待验证。不能以调用验证或 Git 同步作为功能验收。
+
+## WX4 · 2026-12-31 · Windows 官方 Codex 本地交付候选
+
+本地固定源 `021513bca3bffe22866bf7cb6995df85035c48ee`。原本地官方会话报告 npm ci、类型检查、46/46 Vitest、27/27 Node VM 入口回归、独立复建、ZIP 解包逐文件哈希均通过；完整证据参见 WX3 本地复测节与 [WX4 复建说明](docs/WX4.md)。总指挥实查 ZIP `snake-wechat-021513b.zip`，23,870 字节，SHA256 `565044ff711606e545b00052300b2842c264a6a8d1d8068d3d2e5386ee5f5829`。六文件：project.config.json（112 字节）、game/game.json（37）、game/game.js（44329）、game/bite.wav（2604）、game/buy.wav（3244）、game/loss.wav（6444）。读取包内 project.config 确认 compileType=game、miniprogramRoot=game/，无 AppID。未重复运行测试或逐文件重新构建，不将包清单检查等同完整复建。
+
+本地会话报告实际微信开发者工具已成功导入并加载首页；用户初步试玩未报告问题，但未完整记录工具版本、设备或交互矩阵。总指挥仅核对本地会话结果与制品，并未独立操作开发者工具，实际真机 iOS/Android、音效解码和听感、触屏与生命周期完整回归、性能及正式发布仍待验证。已遵循用户在本地会话要求暂停电脑交互测试、节省额度的方向；未上传、提审、公开发布或开启开发者工具服务端口。
