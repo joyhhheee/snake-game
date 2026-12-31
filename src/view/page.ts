@@ -1,12 +1,17 @@
 import "./style.css";
+import { fruit, snake } from "./art";
+import { foods } from "../core/game";
+
 import type { Session } from "../app/session";
-import { initial, vectors, size, type Game } from "../core/game";
+import { initial, size, type Game } from "../core/game";
 const ctx = document.querySelector("canvas")!.getContext("2d")!;
 import { skins, type Skin } from "../core/skins";
 import type { profile } from "../ports/profile";
 type RecordPort = ReturnType<typeof profile>;
+const looks = skins.map(snake);
 let skin: Skin = skins[0];
-let current = initial();
+const initialBoard = initial();
+let current = initialBoard;
 new ResizeObserver(resize).observe(ctx.canvas);
 function resize() {
   const side = Math.round(
@@ -34,64 +39,115 @@ function draw(g: Game) {
     ctx.fillStyle = (row + i) % 2 ? "#e3efd9" : "#eff7e7";
     ctx.fillRect((i % size) * cell, row * cell, cell, cell);
   }
-  function dot(
-    x: number,
-    y: number,
-    r: number,
-    color: string | CanvasGradient,
-  ) {
-    ctx.beginPath();
-    ctx.arc((x + 0.5) * cell, (y + 0.5) * cell, r * cell, 0, Math.PI * 2);
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-  if (g.apple) {
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = cell * 0.8 + "px system-ui";
-    ctx.fillText(
-      g.food.icon,
-      (g.apple[0] + 0.5) * cell,
-      (g.apple[1] + 0.52) * cell,
-    );
-  }
-  const gradient = ctx.createLinearGradient(0, 0, cell, 0);
-  gradient.addColorStop(0, "#16e6e6");
-  gradient.addColorStop(1, "#8545dc");
-  g.snake.forEach(([x, y], i) => {
-    dot(x, y, 0.49, "#113d31");
+  const look = looks[skins.indexOf(skin)];
+  if (g === initialBoard) {
+    // Oversized cover art uses the equipped skin without changing the first turn.
     ctx.save();
-    ctx.translate(x * cell, y * cell);
-    dot(
-      0,
-      0,
-      0.42,
-      skin[0] === "aurora" ? gradient : skin[2] && !i ? "#ffefd0" : skin[3],
-    );
-    if (i && skin[0] === "cow") dot(0.1, -0.1, 0.2, "#222");
-    if (i && (skin[0] === "night" || skin[0] === "aurora")) {
-      ctx.fillStyle = "white";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = cell * 0.6 + "px system-ui";
-      ctx.fillText("★", cell * 0.5, cell * 0.52);
-    }
+    ctx.scale(cell, cell);
+    ctx.shadowColor = "#215b4536";
+    ctx.shadowOffsetY = cell * 0.18;
+    const curve = [
+      [4, 12],
+      [6, 13],
+      [8, 12],
+      [9, 10],
+      [10, 8],
+      [12, 7],
+    ];
+    curve.forEach(([x, y], i) => {
+      const r = 1 + i * 0.07;
+      ctx.drawImage(look.body, x - r, y - r, r * 2, r * 2);
+    });
+    ctx.drawImage(look.右, 12.1, 5.4, 3.9, 3.9);
+    const treats = [
+      [17.4, 7.2],
+      [4, 5],
+      [15, 15],
+      [7, 17],
+      [9, 3],
+      [12, 12],
+    ];
+    treats.forEach(([x, y], i) => ctx.drawImage(fruit[i], x - 1, y - 1, 2, 2));
     ctx.restore();
-    if (!i) {
-      const [a, b] = vectors[g.direction];
-      for (const side of [-0.19, 0.19])
-        dot(x + a * 0.14 + b * side, y + b * 0.14 + a * side, 0.085, "#113d31");
-    }
-  });
+    return;
+  }
+  if (g.apple)
+    ctx.drawImage(
+      fruit[foods.indexOf(g.food)],
+      g.apple[0] * cell,
+      g.apple[1] * cell,
+      cell,
+      cell,
+    );
+  g.snake.forEach(([x, y], i) =>
+    ctx.drawImage(
+      i ? look.body : look[g.direction],
+      x * cell,
+      y * cell,
+      cell,
+      cell,
+    ),
+  );
 }
 const element = (id: string) => document.getElementById(id)!;
+const notes = [
+  "稳定补给",
+  "下次连击窗口 6 秒",
+  "减速 4 秒",
+  "基础分翻倍 5 秒",
+  "高额金币",
+  "护身一次，最多一次",
+];
+foods.forEach(({ name, points, coins }, i) => {
+  const row = document.createElement("p");
+  row.innerHTML =
+    '<img alt="" src="' +
+    fruit[i].toDataURL() +
+    '"><span>' +
+    name +
+    " · " +
+    points +
+    " 分 · " +
+    coins +
+    " 币<br>" +
+    notes[i] +
+    "</span>";
+  element("legend").append(row);
+});
 let previous = "";
+let eventName = "";
+export function bite(combo: number) {
+  element("score").animate?.(
+    [
+      { transform: "scale(1)" },
+      { transform: "scale(1.06)" },
+      { transform: "scale(1)" },
+    ],
+    220,
+  );
+  if (combo < 2) return;
+  const label = element("effects");
+  label.classList.remove("float");
+  void label.offsetWidth;
+  label.classList.add("float");
+}
+export function celebrate() {
+  for (let i = 0; i < 28; i++) {
+    const bit = document.createElement("i");
+    bit.className = "paper";
+    bit.style.left = ((i * 37) % 98) + "%";
+    bit.style.background = ["#359776", "#fc9076", "#ffc14a", "#9972de"][i % 4];
+    bit.style.animationDelay = i * 17 + "ms";
+    document.body.append(bit);
+    setTimeout(() => bit.remove(), 2100);
+  }
+}
 export function wardrobe(record: RecordPort) {
   const { coins, owned, equipped } = record.data;
   element("balance").textContent =
     "衣橱 · " + coins + " 币" + (record.available() ? "" : " · 仅本次有效");
   const cards = element("cards");
-  for (const [id, name, cost, color] of skins) {
+  for (const [id, name, cost] of skins) {
     let button = document.getElementById(id) as HTMLButtonElement | null;
     if (!button) {
       button = document.createElement("button");
@@ -102,11 +158,9 @@ export function wardrobe(record: RecordPort) {
     button.disabled =
       record.changed() || id === equipped || (!have && coins < cost);
     button.innerHTML =
-      '<span style="background:' +
-      (id === "aurora" ? "linear-gradient(90deg,cyan,#8545dc)" : color) +
+      '<img alt="" src="' +
+      looks[skins.findIndex((x) => x[0] === id)].body.toDataURL() +
       '">' +
-      (id === "aurora" || id === "night" ? "★" : id === "cow" ? "●" : "") +
-      "</span>" +
       name +
       " · " +
       cost +
@@ -158,11 +212,19 @@ export function render(s: Session, record: RecordPort) {
   element("best").textContent = String(s.best);
   element("score").textContent =
     s.phase === "HOME" ? "" : "得分 " + g.score + " · 长度 " + g.snake.length;
-  element("notice").textContent = changed
+  const notice = changed
     ? "其他标签已改档，仅本次有效，请刷新"
     : available
       ? ""
       : "仅本次有效";
+  if (element("notice").textContent !== notice)
+    element("notice").textContent = notice;
+  ctx.canvas.setAttribute(
+    "aria-label",
+    s.phase === "HOME"
+      ? skin[1] + "与六种食物"
+      : "20 × 20 棋盘，左上角为 (0,0)",
+  );
   element("position").textContent =
     s.phase === "HOME"
       ? ""
@@ -171,7 +233,17 @@ export function render(s: Session, record: RecordPort) {
         ") 向" +
         g.direction +
         (g.apple ? " · " + g.food.name + " (" + g.apple + ")" : "");
-  if (previous === s.phase) return;
+  const event = g.event?.name ?? "";
+  if (previous === s.phase) {
+    if (event !== eventName) element("live").textContent = event || "事件结束";
+    eventName = event;
+    return;
+  }
+  eventName = event;
+  element("effects").classList.remove("float");
+  document.querySelectorAll(".paper").forEach((el) => el.remove());
+  if (s.phase === "WON" && !record.data.reduceMotion) celebrate();
+
   previous = s.phase;
   element("resume").hidden = !!g.safe.length;
   element("rescue").textContent = g.safe.length ? "护身已消耗，选方向继续" : "";
@@ -192,8 +264,15 @@ export function render(s: Session, record: RecordPort) {
     s.reason +
     (s.phase === "WON" ? "，胜利！" : "") +
     (g.score > s.openingBest ? " · 新纪录" : "");
+  element("live").textContent =
+    panel === "end"
+      ? element("reason").textContent + "，得分 " + g.score
+      : s.phase === "PAUSED"
+        ? "已暂停"
+        : s.phase === "RUNNING"
+          ? "游戏中 " + event
+          : "首页";
   element(panel)
-    .querySelector<HTMLButtonElement>("button:not([hidden])")!
-    .focus({ preventScroll: true });
+    .querySelector<HTMLButtonElement>("button:not([hidden]):enabled")
+    ?.focus();
 }
-const initialBoard = initial();

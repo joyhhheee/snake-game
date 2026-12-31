@@ -47,11 +47,13 @@ with sync_playwright() as pw:
             assert data()["equipped"]==name and data()["coins"]==0
         p.tap("dialog form button")
         expect(p.locator("#closet")).to_contain_text("极光")
+        # Prepare the other tab before the short straight run to the wall.
+        other=p.context.new_page()
+        other.goto(url)
+        p.bring_to_front()
         p.tap("#start")
         expect(p.locator("#wallet")).to_have_text("1 币")
         assert data()["coins"]==1
-        other=p.context.new_page()
-        other.goto(url)
         other.evaluate("localStorage.setItem('snake-game:profile','{}')")
         expect(p.locator("#notice")).to_contain_text("请刷新")
         expect(p.locator("#PAUSED")).to_be_visible()

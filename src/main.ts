@@ -3,7 +3,8 @@ import { Session } from "./app/session";
 import { profile, key } from "./ports/profile";
 import { command } from "./input/keyboard";
 import { skins } from "./core/skins";
-import { render, wardrobe } from "./view/page";
+import { silence, sound, unlock } from "./ports/audio";
+import { bite, render, wardrobe } from "./view/page";
 
 const record = profile(
   () => localStorage,
@@ -19,20 +20,57 @@ const refresh = () => {
   if (session.phase !== "RUNNING") cancelGesture();
   if (record.changed()) session.pause();
   render(session, record);
-  if (dialog.open) wardrobe(record);
+  if (session.phase === "PAUSED" || record.data.muted) silence();
+  if (dialog.open && !byId("shop").hidden) wardrobe(record);
 };
 const start = () => session.start(performance.now());
 const pause = () => {
+  silence();
   session.pause();
   refresh();
 };
 const resume = () => session.resume(performance.now());
 const home = () => session.home();
-document.getElementById("closet")!.onclick = () => {
-  if (session.phase !== "HOME") return;
-  wardrobe(record);
-  dialog.showModal();
-};
+const byId = (id: string) => document.getElementById(id)!;
+document.addEventListener(
+  "click",
+  () => {
+    if (!record.data.muted) unlock();
+  },
+  true,
+);
+const preferences = ["muted", "reduceMotion"] as const;
+function sync() {
+  for (const key of preferences)
+    byId(key).setAttribute("aria-pressed", String(record.data[key]));
+  byId("saveState").textContent = record.available() ? "" : "仅本次有效";
+}
+for (const key of preferences)
+  byId(key).onclick = () => {
+    record.toggle(key);
+    sync();
+    refresh();
+  };
+for (const [id, content, title] of [
+  ["closet", "shop", "衣橱"],
+  ["guide", "legend", "玩法"],
+  ["settings", "options", "设置"],
+]) {
+  byId(id).onclick = () => {
+    if (session.phase !== "HOME") return;
+    for (const panel of ["shop", "legend", "options"])
+      byId(panel).hidden = panel !== content;
+    dialog.setAttribute("aria-label", title);
+    byId("balance").textContent = title;
+    byId("receipt").textContent = "";
+    if (content === "shop") wardrobe(record);
+    sync();
+    // Native modal restoration uses the focused opener, even after touch.
+    byId(id).focus();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
+}
 document.getElementById("cards")!.onclick = (e) => {
   const id = (e.target as Element).closest("button")?.id;
   const skin = skins.find((s) => s[0] === id);
@@ -44,7 +82,14 @@ document.getElementById("cards")!.onclick = (e) => {
       !confirm("花 " + cost + " 金币购买并装备" + name + "？"))
   )
     return;
+  const buying = !record.data.owned.includes(key);
   record.select(skin, true);
+  if (record.data.equipped === key) {
+    if (buying && !record.data.muted) sound("buy");
+    byId("receipt").textContent =
+      "已装备" + name + "，余额 " + record.data.coins + " 币";
+    dialog.querySelector("button")!.focus();
+  }
   if (record.changed()) dialog.close();
   refresh();
 };
@@ -108,7 +153,14 @@ window.addEventListener("storage", (e) => {
 function frame(now: number) {
   const before = session.game;
   session.frame(now);
-  if (before !== session.game) refresh();
+  if (before !== session.game) {
+    if (session.game.coins > before.coins) {
+      if (!record.data.muted) sound("eat");
+      if (!record.data.reduceMotion) bite(session.game.combo);
+    }
+    if (session.phase === "LOST" && !record.data.muted) sound("loss");
+    refresh();
+  }
   requestAnimationFrame(frame);
 }
 refresh();
