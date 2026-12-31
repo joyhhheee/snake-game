@@ -3,6 +3,15 @@ Set-Location (Join-Path $PSScriptRoot '..')
 function Check-Exit {
     if ($LASTEXITCODE -ne 0) { throw "Command failed ($LASTEXITCODE)" }
 }
+function Get-PackageDigest($file) {
+    $hash = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $file).Path)
+        return [BitConverter]::ToString($hash.ComputeHash($bytes)).Replace('-', '')
+    } finally {
+        $hash.Dispose()
+    }
+}
 $sha = git rev-parse --short HEAD
 Check-Exit
 $out = (New-Item -ItemType Directory -Force release).FullName
@@ -30,12 +39,12 @@ try {
     tar -xf package.zip -C unpacked
     Check-Exit
     foreach ($file in $files) {
-        if ((Get-FileHash "unpacked/$file").Hash -ne (Get-FileHash "release/wechat/$file").Hash) {
+        if ((Get-PackageDigest "unpacked/$file") -ne (Get-PackageDigest "release/wechat/$file")) {
             throw "Mismatch: $file"
         }
     }
     Move-Item -LiteralPath package.zip -Destination $zip
-    Get-FileHash $zip | Format-List
+    Write-Output "$zip SHA256 $(Get-PackageDigest $zip)"
 } finally {
     Pop-Location
 }

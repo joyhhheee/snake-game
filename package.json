@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"release/**\"",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test:e2e": "python tests/e2e.py",
