@@ -10,10 +10,11 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"release/**\"",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test:e2e": "python tests/e2e.py",
+    "wx:package": "powershell.exe -NoProfile -File wechat/package.ps1",
     "wx:build": "tsc -p wechat/tsconfig.json && node wechat/build.mjs",
     "wx:test": "npm run wx:build && node --test wechat/entry.smoke.mjs"
   },
