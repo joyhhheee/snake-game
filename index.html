@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>小蛇吃吃吃</title>
+  </head>
+  <body>
+    <main>
+      <canvas
+        width="1200"
+        height="1200"
+        aria-label="20 × 20 棋盘，左上角为 (0,0)"
+        >小蛇与苹果的位置见旁边说明。</canvas
+      >
+      <aside>
+        <h1>小蛇吃吃吃</h1>
+        <div>最高分 <strong id="best"></strong></div>
+        <div id="score"></div>
+        <p id="notice" role="alert"></p>
+        <section id="HOME">
+          <p>每颗苹果得 10 分，长一格。<br />避开墙壁和自己的身体。</p>
+          <button id="start">开始游戏</button>
+        </section>
+        <section id="RUNNING" hidden><button id="pause">暂停</button></section>
+        <section id="PAUSED" hidden>
+          <h2>已暂停</h2>
+          <button id="resume">继续</button><button id="restart">重新开始</button
+          ><button id="leave">返回首页</button>
+        </section>
+        <section id="end" hidden>
+          <h2 id="reason" role="status"></h2>
+          <button id="again">再来一局</button
+          ><button id="home">返回首页</button>
+        </section>
+        <p>方向键 / WASD 转向<br />P 暂停或继续</p>
+        <small id="position"></small>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
