@@ -16,7 +16,7 @@ M0 没有应用、依赖或测试脚本。后续每条记录日期、SHA、设�
 |D 存档|验证初始仅有 mint，29 和 30 币买蜜桃、双击；另用 860 币依次解锁六款并逐个装备重载、损坏 JSON、未知版本、禁写、跨标签改档|不足禁购，刚好只扣一次，六款解锁后余额 0，七款均可切换，重载保留 aurora，异常有提示且保留原档，外部改档停写|
 |E 体验|键盘开局、暂停、继续和重开，读屏，200% 缩放，测对比度和按钮尺寸。固定首局直行吃苹果，分别在正常、静音、减动、拒绝音频下重放|焦点可见可返回，暂停可听读，控件可达且尺寸与对比度符合 PRD。吃苹果均得 10 分，正常有轻弹和短音，静音或拒绝音频时无声，减动无装饰动画|
 |F 构建|按 DESIGN 全流程干净构建，预览子路径直达、刷新并跑桌面及触屏首局|退出码均 0，资源无 404，无未处理异常，记录制品摘要|
-|G 发布|负责人先在候选版完成开局、暂停、结算、购买和重载，获批发布后线上复测|验收意见归档，两端流程通过，版本匹配，异常按回滚方案处理|
+|G 发布|D-005 授权先发布，线上验证开局、暂停、结算、购买和重载，再由负责人双端验收|验收意见归档，两端流程通过，版本匹配，异常按回滚方案处理|
 
 ## M1 桌面 A 组 · 2026-12-31
 
@@ -235,3 +235,10 @@ F 初版直接将 list.append 注册到 Playwright 报 AttributeError，改用 l
 604e7d797b371502bd144505e11edf07da38ce1522499c1950e1f2ad2403e644 Snake-M5.zip
 cd96e4b3456e71828a092a1b1687b05db9564f384958b6e57e413c31e9dbe0fc dist tree
 ```
+
+## M6 · 2026-12-31 · 发布前检查
+
+- origin 与 GitHub API 核对 joyhhheee/snake-game，公开仓库 1518844216，默认 main 与本地起点均为 37ffa154b0f08d9b2b62ac75ef5a7fce2a0fd5a7。与 M5 合并点仅 STATUS.md 不同。无 gh-pages 分支。仓库返回 admin、push 为 true，has_pages 为 false。GET /repos/joyhhheee/snake-game/pages 返回 404 Not Found，actions/workflows 数量 0，actions/permissions 返回 403 Resource not accessible by integration。后者是设置读取限制，不能据此判断部署写权限。
+- git archive 1349a5f9bf571f78f8c84a8dba94458c94d4ebe6 解包至空目录。Node 24.22.3、npm 11.19.1 执行 npm ci（esbuild 安装脚本提示）、npm audit（0 漏洞）、npm run typecheck、npm test（3 文件 25/25）、npm run build 全部成功。上列三个 dist 文件 SHA-256 逐项相同，树摘要 cd96e4b3456e71828a092a1b1687b05db9564f384958b6e57e413c31e9dbe0fc。
+- 从 actions 官方仓库 releases/latest、commits/{tag}、对应 action.yml 核对[工作流](.github/workflows/pages.yml)中四个版本与完整 SHA、运行入口和制品路径。复合上传步骤内部固定 actions/upload-artifact v7.0.1，提交 043fb46d1a93c77aae656e7c1c64a875d1fc6a0a，与官方标签一致。远端工作流 blob 083df9abe60b77d81d9a90e5304eb3dfcaa56c8a 与本地一致。
+- 等待评审，未运行 Actions 或配置 Pages，无部署 URL、运行链接、线上截图或 G 结果。未重跑线上 A–F，真机、Safari、读屏、听感及最终用户验收未测。

@@ -34,8 +34,14 @@ release 中的单页可下载尝试直接打开，受限时按 ZIP 内说明走�
 
 ## 发布前门槛与回滚
 
-当前无发布授权。[模板](pages.yml.example)仅存档，未启用、未线上验证。后续须先完成 G 的用户双端试玩签字，取得对目标、源 SHA、工作流变更、公开内容、费用、权限和回滚范围的明确批准。核对仓库 joyhhheee/snake-game、ID 1518844216、Pages 可用性与额度。检查锁文件、审计结果、敏感信息、制品清单，归档已验收 dist、源码 SHA、摘要和上次线上版本。
+D-005 批准先公开试玩，最终体验验收待确认。旧模板仅供历史参考。以[工作流](../.github/workflows/pages.yml)和[摘要](../TEST_REPORT.md)为准。
 
-授权后独立评审模板，将四个 Action 版本占位替换为逐一核验的完整提交 SHA，两处 APPROVED_SOURCE_SHA 使用同一批准提交，APPROVED_TREE_DIGEST 使用上方最后一条的验收值。仅在授权范围内将模板放入 .github/workflows/pages.yml，配置 Pages 来源 GitHub Actions，限制 github-pages 环境到受保护 main 并设置审批。构建仅读 contents，独立部署作业仅 pages 写入和 OIDC 签发，不使用个人令牌。手动选 main 运行，确认制品匹配后批准部署，仅上传 dist 内容。
+1. 总指挥复核并合并 PR，确认 main 上工作流与评审一致。核对公开仓库 joyhhheee/snake-game（1518844216）、免费标准运行器、Pages 状态及现有权限。若出现收费、新权限、其他站点或保护规则变更，停止报告。
+2. 仅在现有权限内将 Settings → Pages → Source 设为 GitHub Actions。Actions → Approved Pages release → Run workflow 选择 main。禁止推送自动发布。构建只读固定 M5 合并点，摘要通过才上传 dist，独立部署作业仅写 Pages 与签发 OIDC。记录运行链接、deploy 作业、环境、主分支与源码 SHA、制品摘要、时间及 Pages 返回地址。
+3. 从实际返回的 HTTPS 地址核对 /snake-game/ 和三个文件的响应及解压后字节。隔离浏览器上下文执行 npm run test:e2e -- "$PAGE_URL"，保存日志、截图和错误。仅线上复测通过后提供试玩链接。
+
+### 负责人双端试玩
+
+电脑用方向键或 WASD 转弯，按 P 暂停和继续。手机竖屏盘内滑动、再用方向键，横屏检查布局及旋转暂停，点继续。两端各自吃食、撞墙结算，攒够金币购买并装备皮肤，刷新核对最高分、余额及外观。不同设备独立存档。记录设备、浏览器、操作与异常，分别确认体验。
 
 以部署输出为准检查 /snake-game/ 直达、刷新、JS/CSS 状态及内容、浏览器异常、桌面和手机首局、暂停、结算、购买和重载。记录 URL、时间、提交、摘要和结果。失败立即暂停推广，授权覆盖时使用前一已验收源 SHA 及摘要重新执行相同流程，核对字节后复测。无法复现则停止并报告。首次发布无旧版时另获批准后下线。未上线的工程回退可在新分支检出 M4 合并点对照，已合入的改动用独立 revert PR 撤销，禁止覆盖历史或清除玩家数据。
