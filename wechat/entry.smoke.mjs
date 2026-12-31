@@ -485,3 +485,135 @@ test("组合状态文本限定在安全区，警告和得分独立排版", () =>
     assert.ok(x1 + width1 / 2 < x2 - width2 / 2);
   }
 });
+
+const profileKey="snake-game:profile"
+function seed(coins,extra={}){
+ return new Map([[profileKey,JSON.stringify({v:1,coins,best:740,...extra})]])
+}
+function tapText(p,name,cancel=false){
+ const found=p.labels.findLast(([t])=>t===name)
+ assert.ok(found,"找不到 "+name)
+ const [,x,y]=found
+ p.labels.length=0
+ p.touch(x,y,0,0,cancel)
+}
+function shown(p,text){assert.ok(p.labels.some(([t])=>t.includes(text)),text+" 未显示："+JSON.stringify(p.labels.map(([t])=>t)))}
+test("逐款解锁、重复点击防扣、七皮切换及重载",()=>{
+ const storage=seed(860)
+ const names=["薄荷芽","蜜桃","柠檬","蓝莓","奶牛","星夜","极光"]
+ let p=boot(storage)
+ tapText(p,"衣橱")
+ for(const [index,price] of [30,60,100,150,220,300].entries()){
+ const before=JSON.parse(storage.get(profileKey))
+ const name=names[index+1]
+ shown(p,price+" 币")
+ tapText(p,name)
+ shown(p,"确认购买")
+ shown(p,"余额 "+before.coins+" → "+(before.coins-price)+" 币")
+ assert.equal(storage.get(profileKey),JSON.stringify(before))
+ tapText(p,"确认购买")
+ shown(p,"已购买并装备"+name)
+ assert.equal(p.calls.filter(x=>x==="buy.wav").length,1)
+ p.touch(280,741)
+ const data=JSON.parse(storage.get(profileKey))
+ assert.equal(data.coins,before.coins-price)
+ assert.equal(data.owned.length,index+2)
+ assert.equal(data.best,740)
+ p=boot(storage);shown(p,name+"  ·")
+ tapText(p,"衣橱")
+ }
+ shown(p,"7 / 7")
+ for(const name of names){
+ tapText(p,name)
+ shown(p,"已装备"+name)
+ assert.equal(JSON.parse(storage.get(profileKey)).coins,0)
+ tapText(p,"返回")
+ shown(p,name+"  ·")
+ p=boot(storage)
+ shown(p,name+"  ·")
+ tapText(p,"衣橱")
+ }
+})
+test("差一币、取消、多指、后台与窗口改变均不扣款",()=>{
+ const short=seed(29)
+ const q=boot(short)
+ tapText(q,"衣橱");tapText(q,"蜜桃");shown(q,"蜜桃还差 1 币")
+ assert.equal(JSON.parse(short.get(profileKey)).coins,29)
+ const storage=seed(30),before=storage.get(profileKey),p=boot(storage)
+ tapText(p,"衣橱")
+ tapText(p,"蜜桃");tapText(p,"取消")
+ shown(p,"我的衣橱")
+ tapText(p,"蜜桃")
+ const a={clientX:280,clientY:740,identifier:1}
+ p.events.TouchStart({touches:[a]})
+ p.events.TouchStart({touches:[a,{...a,identifier:2}]})
+ p.events.TouchEnd({changedTouches:[a],touches:[]})
+ p.touch(280,740,0,0,true)
+ assert.equal(storage.get(profileKey),before)
+ p.events.Hide();p.events.Show();shown(p,"我的衣橱")
+ tapText(p,"蜜桃");p.events.WindowResize()
+ assert.equal(p.last(),"返回")
+ assert.equal(storage.get(profileKey),before)
+ assert.ok(!p.calls.includes("buy.wav"))
+})
+test("设置即时停音、静音购买、减少动态、重启后恢复开关",()=>{
+ const store=seed(90)
+ let p=boot(store)
+ tapText(p,"衣橱");tapText(p,"蜜桃");tapText(p,"确认购买")
+ tapText(p,"返回");tapText(p,"设置")
+ assert.equal(p.calls.at(-1),"buy.wav")
+ tapText(p,"静音 · 关");assert.equal(p.calls.at(-1),"stop")
+ tapText(p,"减少动态 · 关")
+ const data=JSON.parse(store.get(profileKey))
+ assert.ok(data.muted&&data.reduceMotion)
+ p=boot(store)
+ tapText(p,"设置");shown(p,"静音 · 开");shown(p,"减少动态 · 开")
+ tapText(p,"返回");tapText(p,"衣橱");tapText(p,"柠檬");tapText(p,"确认购买")
+ assert.ok(!p.calls.includes("buy.wav"))
+ assert.equal(JSON.parse(store.get(profileKey)).coins,0)
+ tapText(p,"返回");tapText(p,"设置");tapText(p,"静音 · 开");tapText(p,"减少动态 · 开")
+ p=boot(store);tapText(p,"设置");shown(p,"静音 · 关");shown(p,"减少动态 · 关")
+})
+test("坏档、未知版本与存储读取异常保持原值",()=>{
+ for(const raw of ["{",JSON.stringify({v:2,coins:80}),{v:1},null]){
+ const store=new Map([[profileKey,raw]])
+ if(raw===null)store.get=()=>{throw Error("不可读")}
+ const p=boot(store)
+ shown(p,"仅本次有效")
+ tapText(p,"设置");tapText(p,"静音 · 关");shown(p,"仅本次有效")
+ tapText(p,"返回");tapText(p,"衣橱");tapText(p,"蜜桃")
+ assert.equal(Map.prototype.get.call(store,profileKey),raw)
+ }
+})
+test("写入失败提示仅本次有效，重启重新读取原余额",()=>{
+ const store=seed(30),original=store.get(profileKey)
+ store.set=()=>{throw Error("空间不足")}
+ const p=boot(store)
+ tapText(p,"衣橱");tapText(p,"蜜桃");tapText(p,"确认购买")
+ shown(p,"仅本次有效");shown(p,"余额 0 币")
+ assert.equal(store.get(profileKey),original)
+ const reloaded=boot(store)
+ shown(reloaded,"30 币");shown(reloaded,"薄荷芽")
+})
+test("确认前档案已变化，拒绝写回并提示重进",()=>{
+ const store=seed(60),p=boot(store)
+ tapText(p,"衣橱");tapText(p,"蜜桃")
+ const latest=JSON.stringify({v:1,coins:2})
+ store.set(profileKey,latest)
+ tapText(p,"确认购买")
+ shown(p,"存档已更改")
+ assert.equal(store.get(profileKey),latest)
+ assert.ok(!p.calls.includes("buy.wav"))
+})
+test("帮助分页含七种食物、炸弹、连击、暂停与本地保存",()=>{
+ const p=boot()
+ tapText(p,"玩法");shown(p,"点加速");shown(p,"暂停");shown(p,"重开")
+ tapText(p,"下一页")
+ for(const t of ["苹果","樱桃","西瓜","葡萄"])shown(p,t)
+ tapText(p,"下一页")
+ for(const t of ["星形糖","金桃心","闪电果","炸弹","5 秒消失"])shown(p,t)
+ tapText(p,"下一页");shown(p,"连击");shown(p,"存本机")
+ tapText(p,"下一页");shown(p,"怎么玩")
+ tapText(p,"上一页");shown(p,"奖励与存档")
+ tapText(p,"返回");assert.equal(p.last(),"开始游戏")
+})

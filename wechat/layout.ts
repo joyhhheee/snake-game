@@ -1,7 +1,9 @@
+import type {Menu,MenuAction} from "./menu"
+import {skins} from "../src/core/skins"
 import type { Session } from "../src/app/session";
 import type { Direction } from "../src/core/game";
 export type Confirm = "重新开始" | "返回首页" | null;
-export type Action =
+export type Action = MenuAction
   | Direction
   | "开始游戏"
   | "再来一局"
@@ -55,7 +57,7 @@ export function layout(
   };
 }
 export type Layout = ReturnType<typeof layout>;
-export function buttons(box: Layout, s: Session, confirm: Confirm): Button[] {
+export function buttons(box: Layout, s: Session, confirm: Confirm, menu?:Menu): Button[] {
   if (!box.valid) return [];
   const result: Button[] = [];
   function row(actions: Action[], upper = false) {
@@ -72,7 +74,22 @@ export function buttons(box: Layout, s: Session, confirm: Confirm): Button[] {
     );
   }
   if (confirm) row(["取消", "确认"]);
-  else if (s.phase === "HOME") row(["开始游戏"]);
+  else if(s.phase==="HOME"){
+ if(menu?.pending)row(["取消购买","确认购买"])
+ else if(menu?.page==="衣橱"){
+ const w=(box.width-10)/2
+ const h=Math.min(114,(box.bottom-box.top-142-30)/4)
+ const top=box.top+76+(box.bottom-box.top-142-30-4*h)/2
+ skins.forEach(([action],i)=>result.push({action,primary:false,w,h,x:box.mid-box.width/2+i%2*(w+10),y:top+Math.floor(i/2)*(h+10)}))
+ row(["返回"])
+ }else if(menu?.page==="设置"){
+ row(["静音","减少动态"],true);row(["返回"])
+ }else if(menu?.page==="玩法"){
+ row(["上一页","返回","下一页"])
+ }else{
+ row(["衣橱","玩法","设置"],true);row(["开始游戏"])
+ }
+ }
   else if (s.phase === "RUNNING") row(["暂停", "加速"]);
   else if (s.phase === "PAUSED") {
     row(["返回首页", "重新开始"], true);

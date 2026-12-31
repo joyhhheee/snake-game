@@ -6,6 +6,7 @@ import { gestures } from "./touch";
 import { lifecycle } from "./lifecycle";
 import { paint } from "./paint";
 
+import {menu,navigate} from "./menu"
 const session = new Session(record.best, record.save, Math.random);
 function playing() {
   return session.phase === "RUNNING";
@@ -22,13 +23,14 @@ function draw() {
     session,
     record,
     confirm,
-    buttons(box, session, confirm),
-    receipt,
+    buttons(box, session, confirm,menu),
+    receipt,menu,
   );
 }
 function suspend() {
   cancel();
   confirm = null;
+  menu.pending=null;
   session.pause();
   stop();
 }
@@ -69,14 +71,14 @@ function activate(action: Action) {
       if (confirm === "返回首页") session.home();
       confirm = null;
       break;
-    default:
-      session.rescue(action, Date.now());
+    case "上":case "下":case "左":case "右":session.rescue(action,Date.now());break
+    default:if(session.phase==="HOME")navigate(action);
   }
   draw();
 }
 const cancel = gestures(
   () => ({
-    buttons: visible() ? buttons(box, session, confirm) : [],
+    buttons: visible() ? buttons(box, session, confirm,menu) : [],
     board:
       visible() &&
       box.valid &&
