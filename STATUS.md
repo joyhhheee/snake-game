@@ -1,6 +1,12 @@
 # 当前进度
 
-## 当前 · V3.0 微信小游戏 WX2
+## WX3 · 2026-12-31 15:33 CST · WIP 迁移检查点
+
+用户要求停止云端开发，转交 Windows 本地 codex-ext。基线 main 26f6ba05ce542b2a6ad99c6de26d1496d525acf4，独立分支 origin/wx/closet，代码及测试提交 7e6993ac304bd0d429ef65030a7a46233aef82e5。未验收，不合并，无 PR。保留 WX2，未发布。
+
+本地先核对 git status 和远端，git fetch origin，检出跟踪 origin/wx/closet 的分支，核对 git log -2（文档检查点在代码提交之后）。不要覆盖本地改动。确认云端任务已停止后再单线恢复。npm ci、npm run typecheck、npm test、npm run wx:test。先核对购买余额文字断言，再完整复测购买、重载、异常档案、各尺寸与触控。完成后再提交评审。
+
+## 历史 · V3.0 微信小游戏 WX2
 
 WX1 PR #16 已合并至 59fa6941a2a778eb8cce2c0136f8c5e5313f4257。wx/feedback 代码检查点 4e4df5b8689cdbfbf282f351e04c10acf4648b45。原创图形、状态与反馈已通过本地模拟，见 TEST_REPORT。待总指挥复核后进入 WX3。恢复先核对工作树和远端。微信工具和真机仍未验证，未发布。
 
