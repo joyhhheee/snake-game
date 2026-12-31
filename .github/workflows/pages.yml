@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 1349a5f9bf571f78f8c84a8dba94458c94d4ebe6
+          ref: a435d9a7920ba6977134178bacd64013f1f7af43
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
           node-version: '24.22.3'
       - run: |
-          test "$(git rev-parse HEAD)" = 1349a5f9bf571f78f8c84a8dba94458c94d4ebe6
+          test "$(git rev-parse HEAD)" = a435d9a7920ba6977134178bacd64013f1f7af43
           npm install -g npm@11.19.1
           npm ci
           npm run typecheck
@@ -26,7 +26,7 @@ jobs:
           npm run build
           test -z "$(find dist ! -type f ! -type d -print -quit)"
           find dist -type f | LC_ALL=C sort | xargs sha256sum > "$RUNNER_TEMP/dist.sha256"
-          echo "cd96e4b3456e71828a092a1b1687b05db9564f384958b6e57e413c31e9dbe0fc  $RUNNER_TEMP/dist.sha256" | sha256sum -c -
+          echo "067fc620ec29f2a3edba79310b77df12e9f2d86da367c3187e286c7b21208253  $RUNNER_TEMP/dist.sha256" | sha256sum -c -
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist

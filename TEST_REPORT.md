@@ -322,3 +322,9 @@ V1.1 清单及其 SHA-256（审批用树摘要）如下。
 ```
 
 本轮仅本地复建，未重跑上节浏览器套件，未执行 GitHub Actions、线上验证或真实回滚。真机与用户最终体验待确认。
+
+## D-008 · 2026-12-31 发布前只读检查
+
+GitHub API 返回公开仓库 1518844216，默认分支 main，has_pages 为 true。Pages public 为 true，build_type 为 workflow，地址与 D-008 一致，status 字段为 null。工作流 475146082 active。仓库仅一条运行 52889681388，completed / success，唯一部署 8975460458 最新状态 success，未发现排队或运行中的发布。该快照不代表新版上线。
+
+对比 main，工作流仅三行固定值替换。复用合并点复建目录按原算法重算清单摘要，与 D-008 一致。本轮未执行 Actions、线上冒烟或回滚。
