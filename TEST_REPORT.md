@@ -257,3 +257,14 @@ main 9c18ad62a75693019c14e5a06d2108a237aaebf4 的工作流与 3a69458 无差异�
 - github-pages 制品 18298143772，GitHub API 报告 ZIP SHA-256 为 98d1868be2bb52bb31bfd2f715fdd963064bbbd14d5e5c8c4b6cfede148307e6。归档转入工作区遇 403，未独立解包。
 - [deploy](https://github.com/joyhhheee/snake-game/actions/runs/52889681388/job/163738498785) 成功。github-pages 部署 8975460458 状态 success，时间 02:54:09 UTC。Pages API 和部署状态均返回 https://joyhhheee.github.io/snake-game/ 。
 - Chromium 156.0.8078.79，执行 npm run test:e2e -- --production https://joyhhheee.github.io/snake-game/ 两次，首个 Page.goto 均报 net::ERR_TUNNEL_CONNECTION_FAILED。curl 对首页和两个资源也未建立 HTTPS，CONNECT 隧道返回 403，未收到源站响应。不能据此判断站点故障。线上字节、刷新、页面异常、键盘、滑动、暂停、结算、购买重载均未验证，无线上截图。真机、Safari 与负责人最终体验待确认。未重发。
+
+## M6 · 2026-12-31 10:57–10:58 CST · 独立线上桌面冒烟通过
+
+总指挥在 Dot 授权云浏览器 Chrome（未读取具体版本）实际打开 [GitHub Pages](https://joyhhheee.github.io/snake-game/)，标题“小蛇吃吃吃”，页面显示正常。以下为操作及 DOM 观察结果。
+
+1. 开始后暂停，蛇头位于 (10,9)。继续后在 (12,9) 吃到固定首苹果，得分 10、长度 4、最高 10、余额 1 币。直行撞墙显示“撞墙 · 新纪录”，本局 +1 币。
+2. 重载回首页，最高 10、余额 1 币。衣橱显示默认薄荷芽和六款可解锁外观。蜜桃售价 30 币，提示差 29 币，购买按钮禁用。
+3. 关闭衣橱后新局得分归零。继续后按 ArrowUp，蛇头到 (11,8) 且向上，按 P 暂停。再次重载仍保留最高 10 和 1 币。
+4. 页面引用的 index-CpbZS668.js 和 index-Z5I8I3cV.css 文件名与 M5 一致。日志仅见 chrome-extension:// 来源的元数据错误，未观察到游戏自身控制台错误。
+
+原 Codex 环境 CONNECT 403 的记录仍有效。此次未核对线上资源逐字节哈希，未验证成功购买、触屏模拟、真机或实体听感。完整自动化 G 和用户最终验收仍待完成。
