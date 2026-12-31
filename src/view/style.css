@@ -437,3 +437,49 @@ dialog img {
 #pause:focus-visible {
   outline-offset: 1px;
 }
+
+#boost {
+  color: #163d32;
+  background: linear-gradient(
+    to right,
+    #ffebad var(--energy),
+    #fff var(--energy)
+  );
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+}
+#boost[aria-pressed="true"] {
+  border-color: #ad3a19;
+  background: linear-gradient(
+    to right,
+    #72deef var(--energy),
+    #fff var(--energy)
+  );
+}
+@media (any-pointer: coarse), (max-width: 800px), (max-height: 540px) {
+  #RUNNING:not([hidden]) {
+    display: contents;
+  }
+  #pause {
+    grid-area: 1 / 2 / 3;
+  }
+  #boost {
+    grid-area: 3 / 1 / 4 / -1;
+    margin: 8px 0 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  header:has(#RUNNING:not([hidden])) {
+    column-gap: 8px;
+  }
+  #pause {
+    grid-area: 3 / 2;
+    margin-top: 8px;
+  }
+  #boost {
+    grid-column: 1;
+  }
+  header:has(#RUNNING:not([hidden])) > div {
+    grid-column: 1 / -1;
+  }
+}

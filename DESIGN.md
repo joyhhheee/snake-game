@@ -37,3 +37,7 @@ ResizeObserver 配合动态视口、安全区和实际 HUD 高度，边长取可
 M1 固定 Node 24 和 npm 11，提交 lockfile。dev 用 vite，build 用 tsc --noEmit 再 vite build，preview 用 vite preview。Vite base 设 /snake-game/，资源经 import 或 BASE_URL 引用。M5 干净检出后 npm ci → npm run typecheck → npm test → npm run build → npm run preview -- --host 127.0.0.1，另开终端 npm run test:e2e 指向预览的 /snake-game/，检查 dist 无密钥及根路径资源。记录浏览器安装前置条件和制品校验值。
 
 M5 只准备发布说明。M6 取得负责人对目标、SHA、公开范围、权限及费用的明确批准后，核对仓库 ID 和 Pages 可用性，再配置经批准的 Actions 手动发布流程，固定依赖版本，仅上传 dist，构建只读，部署按需 pages:write、id-token:write。验证线上子路径、刷新、静态资源和双端首局。失败停止推广，在授权范围内重发上个通过验收的制品，首次发布无旧版则报告并获准后下线。
+
+## V1.1 候选增量
+
+[模拟时钟、独立进食计数及炸弹结算顺序](docs/V1.1-DESIGN.md) 仅适用于 V1.1，沿用 v1 存档。

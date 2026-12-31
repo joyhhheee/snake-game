@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         press("Tab")
         focused("#guide")
         press("Enter")
-        expect(p.locator("#legend img")).to_have_count(6)
+        expect(p.locator("#legend img")).to_have_count(8)
         focused("dialog form button")
         if mode=="normal":
             p.screenshot(path="/tmp/legend.png")

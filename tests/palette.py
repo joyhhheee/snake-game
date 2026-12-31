@@ -6,6 +6,7 @@ def luminance(code):
     return sum(k*linear(i) for i,k in zip((0,2,4),(.2126,.7152,.0722)))
 
 for fg,bg,minimum in [
+    ("163d32","72deef",4.5),("163d32","ffebad",4.5),
     ("163d32","ebf8ec",4.5),("ffffff","146249",4.5),
     ("475951","edf0ec",4.5),("663710","ffebad",4.5),
     ("962c17","fffef8",4.5),("763c14","fff3c4",4.5),

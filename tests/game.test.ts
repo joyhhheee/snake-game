@@ -45,6 +45,7 @@ test("满盘不用抽取", () => {
     throw Error();
   });
   s.start(0);
+  s.game.eaten = 396;
   s.game.snake = Array.from({ length: 399 }, (_, i) => {
     const y = Math.floor((i + 1) / 20);
     return [y % 2 ? (i + 1) % 20 : 19 - ((i + 1) % 20), y];
