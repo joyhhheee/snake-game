@@ -13,7 +13,7 @@ M0 已通过总指挥复核。2026-12-31 09:53 CST（UTC+8），产品负责人�
 
 ## 阶段进度
 
-M1 桌面基础版已实现并完成 [A 组验证](TEST_REPORT.md)，分支 m1-core 已通过总指挥 M1 工程复核，未合并、未部署。M2–M6 未启动。未获公开部署、费用或权限扩大批准。当前 origin 为 joyhhheee/snake-game，仓库 ID 1518844216。
+M1 桌面基础版已实现并完成 [A 组验证](TEST_REPORT.md)，总指挥已复核，PR #1 已合并至 main（35e458c95e8c6112a30c9dd1fcf448a98616ae6e）。M2 双端适配已实现，A 回归和 B 模拟通过，分支 m2-mobile 待总指挥复核，未合并、未部署。M3–M6 未启动。未获公开部署、费用或权限扩大批准。当前 origin 为 joyhhheee/snake-game，仓库 ID 1518844216。
 
 ## M0 初检历史
 
