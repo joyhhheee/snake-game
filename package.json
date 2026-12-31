@@ -13,9 +13,13 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test:e2e": "python tests/e2e.py"
+    "test:e2e": "python tests/e2e.py",
+    "wx:build": "tsc -p wechat/tsconfig.json && node wechat/build.mjs",
+    "wx:test": "npm run wx:build && node --test wechat/entry.smoke.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
+    "minigame-api-typings": "3.8.24",
     "typescript": "5.9.3",
     "vite": "7.3.8",
     "vitest": "4.1.12"

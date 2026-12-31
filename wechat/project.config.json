@@ -1,0 +1,6 @@
+{
+  "projectname": "snake-game",
+  "compileType": "game",
+  "miniprogramRoot": "game/",
+  "setting": {}
+}

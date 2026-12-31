@@ -79,7 +79,7 @@ export function initial(): Game {
 }
 
 export function turn(g: Game, d: Direction): Game {
-  const last = g.queue.at(-1) ?? g.direction;
+  const last = g.queue[g.queue.length - 1] ?? g.direction;
   if (g.queue.length >= 2 || !!vectors[last][0] === !!vectors[d][0]) return g;
   return { ...g, queue: [...g.queue, d] };
 }
