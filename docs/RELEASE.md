@@ -38,7 +38,7 @@ D-005 批准先公开试玩，最终体验验收待确认。旧模板仅供历�
 
 1. PR #6 已复核并合并至 9c18ad62a75693019c14e5a06d2108a237aaebf4。每次操作前确认 main 上工作流与评审一致。核对公开仓库 joyhhheee/snake-game（1518844216）、免费标准运行器、Pages 状态及现有权限。若出现收费、新权限、其他站点或保护规则变更，停止报告。
 2. 仅在现有权限内将 [Settings → Pages](https://github.com/joyhhheee/snake-game/settings/pages) → Build and deployment → Source 设为 GitHub Actions。[Actions → Approved Pages release](https://github.com/joyhhheee/snake-game/actions/workflows/pages.yml) → Run workflow 选择 main。禁止推送自动发布。构建只读固定 M5 合并点，摘要通过才上传 dist，独立部署作业仅写 Pages 与签发 OIDC。记录运行链接、deploy 作业、环境、主分支与源码 SHA、制品摘要、时间及 Pages 返回地址。
-3. 从实际返回的 HTTPS 地址核对 /snake-game/ 和三个文件的响应及解压后字节。在包含 683abb85ddb86c17bd7148ab5da0eae825f604cb 的测试分支核对本地 dist 摘要，PAGE_URL 取部署实际输出（保留尾斜杠）。用隔离浏览器上下文执行 `npm run test:e2e -- --production "$PAGE_URL"`（位置参数仅用于单文件版），保存日志、截图和错误。仅线上复测通过后提供试玩链接。
+3. 从实际返回的 HTTPS 地址核对 /snake-game/ 和三个文件的响应及解压后字节。在包含 683abb85ddb86c17bd7148ab5da0eae825f604cb 的测试分支核对本地 dist 摘要，PAGE_URL 取部署实际输出（保留尾斜杠）。用隔离浏览器上下文执行 `npm run test:e2e -- --production "$PAGE_URL"`（位置参数仅用于单文件版），保存日志、截图和错误。记录桌面冒烟与完整自动化 G 各自的结果。
 
 ### 负责人双端试玩
 
@@ -49,3 +49,7 @@ D-005 批准先公开试玩，最终体验验收待确认。旧模板仅供历�
 ### 首次部署后的恢复
 
 [本次运行](https://github.com/joyhhheee/snake-game/actions/runs/52889681388) 已成功。跳过设置与触发，在可访问目标的授权环境先确认部署 8975460458 仍为当前版本。以 bba393e91d918ccd82b02a40e793883f77ab8a0b 的测试脚本和 M5 校验一致的 dist 执行第 3 步。首次无旧版，连接失败先排查网络，不重发、不自行下线。
+
+### 线上试玩状态 · 2026-12-31 10:58 CST
+
+总指挥用独立 Chrome 实测[试玩入口](https://joyhhheee.github.io/snake-game/)可访问，桌面冒烟已通过，详见[测试记录](../TEST_REPORT.md)。已请用户按双端清单试玩，最终验收待确认。原云环境的网络限制仍影响完整自动化 G，无需重新部署。

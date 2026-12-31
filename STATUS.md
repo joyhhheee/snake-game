@@ -13,7 +13,7 @@ M0 已通过总指挥复核。2026-12-31 09:53 CST（UTC+8），产品负责人�
 
 ## 阶段进度
 
-M1 桌面基础版已实现并完成 [A 组验证](TEST_REPORT.md)，总指挥已复核，PR #1 已合并至 main（35e458c95e8c6112a30c9dd1fcf448a98616ae6e）。M2 已通过总指挥工程验收，PR #2 已合并至 main（e27cf2601da510a0f7f5854a6e2a6e997375247d）。M3 总指挥工程验收通过，PR #3 已合并（2187e3ccaafecb4b6c6861616e81958def08e5c9）。M4 通过总指挥复核，PR #4 已合并。M5 总指挥工程验收通过，PR #5 已合并至 main（1349a5f9bf571f78f8c84a8dba94458c94d4ebe6）。M6 已获限定试玩发布授权，GitHub 部署成功，待线上 G 与最终体验验收。禁止额外费用、扩大权限。当前 origin 为 joyhhheee/snake-game，仓库 ID 1518844216。
+M1 桌面基础版已实现并完成 [A 组验证](TEST_REPORT.md)，总指挥已复核，PR #1 已合并至 main（35e458c95e8c6112a30c9dd1fcf448a98616ae6e）。M2 已通过总指挥工程验收，PR #2 已合并至 main（e27cf2601da510a0f7f5854a6e2a6e997375247d）。M3 总指挥工程验收通过，PR #3 已合并（2187e3ccaafecb4b6c6861616e81958def08e5c9）。M4 通过总指挥复核，PR #4 已合并。M5 总指挥工程验收通过，PR #5 已合并至 main（1349a5f9bf571f78f8c84a8dba94458c94d4ebe6）。M6 已获限定试玩发布授权，线上桌面冒烟通过，完整自动化 G 和最终体验验收待完成。禁止额外费用、扩大权限。当前 origin 为 joyhhheee/snake-game，仓库 ID 1518844216。
 
 ## M0 初检历史
 
@@ -39,6 +39,10 @@ m5-release 基于 M4 合并点 a31d9b17e099a679c0a97b3d520b765299b227b9，M4 报
 
 D-005 已批准。m6-pages 基于 main 37ffa154b0f08d9b2b62ac75ef5a7fce2a0fd5a7，工作流提交 3a6945884bd6050e0b5adda375607ce043d584ae。M5 合并源码重建一致。PR #6 已合并到 9c18ad62a75693019c14e5a06d2108a237aaebf4。创建 Pages 返回 HTTP 403，未启用、未触发。m6-online 测试修正 683abb85ddb86c17bd7148ab5da0eae825f604cb。恢复时核对远端、工作树及[手册](docs/RELEASE.md)，先确认 Pages 来源及是否已有运行，避免重复发布。线上 G 与最终用户验收待办。
 
-## M6 · 10:54:09 CST · 当前检查点
+## M6 · 10:54:09 CST · 首次部署检查点
 
 m6-evidence 基于 PR #7 合并点 bba393e91d918ccd82b02a40e793883f77ab8a0b。用户已完成设置与触发，GitHub 部署成功。云环境 HTTPS 隧道受阻，见[报告](TEST_REPORT.md)。恢复只复核现有部署并按手册重跑线上测试，不重复触发。待最终体验确认。
+
+## M6 · 2026-12-31 10:58 CST · 当前检查点
+
+PR #8 已合并至 ef630bae2be6e4d6b2c619e93e33057c75ee1f25。总指挥通过独立授权云浏览器确认[线上入口](https://joyhhheee.github.io/snake-game/)可访问，[桌面冒烟](TEST_REPORT.md)通过。原 Codex 环境的隧道 403 仍限制完整自动化 G。已请用户在手机和电脑上试玩，尚未收到最终验收确认。
