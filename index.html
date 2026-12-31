@@ -15,6 +15,8 @@
         <canvas
           width="640"
           height="640"
+          role="img"
+          aria-describedby="position"
           aria-label="20 × 20 棋盘，左上角为 (0,0)"
           >小蛇与食物的位置见旁边说明。</canvas
         >
@@ -31,11 +33,14 @@
             <button id="pause">暂停</button>
           </section>
           <div id="effects"></div>
-          <div id="banner" role="status"></div>
+          <div id="banner"></div>
         </header>
         <section id="HOME">
           <p>首颗苹果 10 分，吃一颗长一格。<br />避开墙壁和自己的身体。</p>
           <button id="start">开始游戏</button><button id="closet"></button>
+          <div class="tools">
+            <button id="guide">玩法</button><button id="settings">设置</button>
+          </div>
         </section>
         <section id="PAUSED" hidden>
           <h2>已暂停</h2>
@@ -44,7 +49,7 @@
           ><button id="leave">返回首页</button>
         </section>
         <section id="end" hidden>
-          <h2 id="reason" role="status"></h2>
+          <h2 id="reason"></h2>
           <div id="round"></div>
           <button id="again">再来一局</button
           ><button id="home">返回首页</button>
@@ -61,10 +66,30 @@
         <button id="下" aria-label="向下">↓</button>
       </div>
     </main>
+    <div class="sr" id="live" role="status" aria-atomic="true"></div>
     <dialog aria-label="衣橱">
       <form method="dialog"><b id="balance"></b><button>返回</button></form>
-      <div id="cards"></div>
-      <small>仅保存在本设备此站点，清理数据会丢失。</small>
+      <div id="legend" hidden>
+        <p>
+          向右出发，盘内上滑一次就向上转。也可点十字键或用方向键、WASD。按 P
+          暂停或继续。
+        </p>
+        <p>
+          避开墙和自己，填满棋盘获胜。4 秒内再吃可连击，每级多 5 分，最多加 20
+          分。
+        </p>
+      </div>
+      <div id="options" hidden>
+        <button id="muted">静音</button
+        ><button id="reduceMotion">减少动态</button>
+        <p>减少动态会关闭轻弹、连击浮字和胜利纸花。</p>
+        <div id="saveState" role="status"></div>
+      </div>
+      <div id="shop">
+        <div id="cards"></div>
+        <div id="receipt" role="status"></div>
+        <small>仅保存在本设备此站点，清理数据会丢失。</small>
+      </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

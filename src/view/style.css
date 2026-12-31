@@ -208,20 +208,6 @@ dialog form button {
 #cards button {
   text-align: left;
 }
-#cards span {
-  display: inline-block;
-  text-align: center;
-  color: white;
-  vertical-align: middle;
-  margin-right: 10px;
-  border-radius: 20px;
-  border: 2px solid #163d32;
-  width: 42px;
-  height: 26px;
-}
-#cow span {
-  color: black;
-}
 button:disabled {
   background: #edf0ec;
   color: #475951;
@@ -275,5 +261,181 @@ aside {
   #effects,
   #banner {
     font: 12px/1.2 system-ui;
+  }
+}
+body {
+  background:
+    radial-gradient(circle at 8% 8%, #d5f5dd, transparent 45%),
+    radial-gradient(circle at 95% 90%, #ffe6cc, transparent 44%), #fff9eb;
+}
+canvas {
+  background: #ecf8e8;
+  box-shadow:
+    0 5px #77b794,
+    0 12px 35px #35644928;
+}
+aside,
+dialog {
+  background: #fffef8;
+  border: 2px solid #255942;
+  box-shadow:
+    0 4px #b3d9bf,
+    0 12px 32px #32574319;
+  border-radius: 20px;
+}
+h1 {
+  color: #146249;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+#wallet,
+#banner:not(:empty) {
+  background: #ffebad;
+  color: #663710;
+  border-radius: 9px;
+  padding-inline: 5px;
+}
+#score,
+#effects {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+header:has(#RUNNING:not([hidden])) :is(#effects, #banner) {
+  min-height: 1.3em;
+}
+button {
+  font-weight: 650;
+  border-color: #255942;
+  background: #f3fcf4;
+  box-shadow: 0 2px #b3d9bf;
+}
+button:active:enabled {
+  box-shadow: inset 0 2px #183c3733;
+}
+button:disabled {
+  box-shadow: none;
+}
+.tools {
+  display: flex;
+  gap: 8px;
+}
+#HOME .tools button {
+  flex: 1;
+  background: #fff;
+  color: inherit;
+  margin-inline: 0;
+}
+dialog form {
+  z-index: 1;
+  background: #fffef8;
+  gap: 8px;
+}
+dialog button {
+  scroll-margin-top: 78px;
+}
+dialog img {
+  width: 36px;
+  vertical-align: middle;
+  margin-right: 8px;
+  pointer-events: none;
+}
+#legend p:has(img) {
+  display: flex;
+  align-items: center;
+  padding: 7px;
+  border-radius: 14px;
+  background: #ebf8ec;
+  margin: 6px 0;
+}
+#cards button:disabled:has(img) {
+  background: #f2f5ef;
+}
+#options button::after {
+  content: " · 关";
+}
+#options button[aria-pressed="true"] {
+  background: #146249;
+  color: white;
+}
+#options button[aria-pressed="true"]::after {
+  content: " · 开";
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  top: 0;
+}
+.paper,
+.float {
+  position: fixed;
+  pointer-events: none;
+}
+.paper {
+  width: 7px;
+  height: 13px;
+  top: -16px;
+  animation: fall 1.5s ease-in forwards;
+}
+.float {
+  bottom: 12%;
+  left: 12%;
+  padding: 4px 10px;
+  background: #fff3c4;
+  color: #763c14;
+  border-radius: 15px;
+  animation: rise 0.65s ease-out forwards;
+}
+@keyframes fall {
+  to {
+    transform: translateY(105vh) rotate(520deg);
+  }
+}
+@keyframes rise {
+  to {
+    transform: translateY(-38px);
+    opacity: 0;
+  }
+}
+@media (min-width: 801px) and (min-height: 541px) and (pointer: fine) {
+  aside {
+    width: 100%;
+    text-align: center;
+  }
+  .help {
+    background: #eff9ef;
+    border-radius: 14px;
+    font-size: 16px;
+    padding: 10px;
+  }
+}
+@media (max-height: 400px) and (orientation: landscape) {
+  #HOME p {
+    display: none;
+  }
+  #HOME button,
+  #end button {
+    margin-top: 8px;
+  }
+  #HOME::before {
+    content: none;
+  }
+}
+#HOME p {
+  font-size: min(1em, 16px);
+  text-wrap: balance;
+}
+@media (max-height: 340px) and (orientation: landscape) {
+  header:has(#RUNNING:not([hidden])) #effects {
+    font-size: 11px;
+  }
+  aside:has(#RUNNING:not([hidden])) #position {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
   }
 }

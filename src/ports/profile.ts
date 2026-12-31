@@ -80,6 +80,11 @@ export function profile(
       );
       write();
     },
+    toggle(option: "muted" | "reduceMotion") {
+      if (!check()) return;
+      data[option] = !data[option];
+      write();
+    },
     select(skin: Skin, confirmed = false) {
       if (!check() || !skins.includes(skin)) return;
       const [id, , price] = skin;
