@@ -37,7 +37,7 @@ export class Session {
   }
   rescue(d: Direction, now: number) {
     if (this.phase !== "PAUSED" || !this.game.safe.includes(d)) return;
-    this.game = { ...this.game, direction: d, safe: [] };
+    this.game = { ...this.game, queue: [d], safe: [] };
     this.resume(now);
   }
   steer(d: Direction) {

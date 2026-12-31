@@ -2,15 +2,24 @@ import { bindTouch } from "./input/touch";
 import { Session } from "./app/session";
 import { profile, key } from "./ports/profile";
 import { command } from "./input/keyboard";
-import { render } from "./view/page";
+import { skins } from "./core/skins";
+import { render, wardrobe } from "./view/page";
 
-const record = profile(() => localStorage);
+const record = profile(
+  () => localStorage,
+  matchMedia("(prefers-reduced-motion: reduce)").matches,
+);
 const session = new Session(record.best, record.save, Math.random);
-let changed = false;
-const cancelGesture = bindTouch(() => session.phase === "RUNNING", d => session.steer(d));
+const dialog = document.querySelector("dialog")!;
+const cancelGesture = bindTouch(
+  () => session.phase === "RUNNING",
+  (d) => session.steer(d),
+);
 const refresh = () => {
   if (session.phase !== "RUNNING") cancelGesture();
-  render(session, record.available(), changed);
+  if (record.changed()) session.pause();
+  render(session, record);
+  if (dialog.open) wardrobe(record);
 };
 const start = () => session.start(performance.now());
 const pause = () => {
@@ -19,6 +28,33 @@ const pause = () => {
 };
 const resume = () => session.resume(performance.now());
 const home = () => session.home();
+document.getElementById("closet")!.onclick = () => {
+  if (session.phase !== "HOME") return;
+  wardrobe(record);
+  dialog.showModal();
+};
+document.getElementById("cards")!.onclick = (e) => {
+  const id = (e.target as Element).closest("button")?.id;
+  const skin = skins.find((s) => s[0] === id);
+  if (!skin || session.phase !== "HOME" || record.changed()) return;
+  const [key, name, cost] = skin;
+  if (
+    !record.data.owned.includes(key) &&
+    (record.data.coins < cost ||
+      !confirm("花 " + cost + " 金币购买并装备" + name + "？"))
+  )
+    return;
+  record.select(skin, true);
+  if(record.changed())dialog.close();
+  refresh();
+};
+document.getElementById("rescue")!.onclick = (e) => {
+  const d = session.game.safe.find(
+    (d) => d === (e.target as HTMLElement).dataset.direction,
+  );
+  if (d && !record.changed()) session.rescue(d, performance.now());
+  refresh();
+};
 const actions = {
   start,
   pause,
@@ -34,14 +70,20 @@ const actions = {
 };
 for (const [id, action] of Object.entries(actions)) {
   document.getElementById(id)!.onclick = () => {
-    action();
+    if (!record.changed() || id === "leave" || id === "home") action();
     refresh();
   };
 }
 window.addEventListener("keydown", (e) => {
   const input = command(e);
-  if (!input) return;
-  if (input === "pause" && session.phase === "PAUSED") resume();
+  if (!input || record.changed()) return;
+  if (
+    session.phase === "PAUSED" &&
+    input !== "pause" &&
+    session.game.safe.length
+  )
+    session.rescue(input, performance.now());
+  else if (input === "pause" && session.phase === "PAUSED") resume();
   else if (session.phase !== "RUNNING") return;
   else if (input === "pause") session.pause();
   else session.steer(input);
@@ -58,7 +100,7 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("storage", (e) => {
   if (e.key === key || e.key === null) {
-    changed = true;
+    dialog.close();
     record.disable();
     pause();
   }

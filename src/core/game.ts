@@ -131,15 +131,15 @@ export function step(
   if (!ate) return { game: next, effects: [] };
   const food = g.food;
   next.combo++;
-  next.until = now + (food === foods[1] ? 6000 : 4000);
+  next.until = now + (food.name === foods[1].name ? 6000 : 4000);
   next.score +=
     food.points * (next.double ? 2 : 1) +
     5 * Math.min(next.combo - 1, 4) +
     (next.event?.name === events[1] ? 10 : 0);
   next.coins += food.coins * (next.event?.name === events[0] ? 2 : 1);
-  if (food === foods[2]) next.slow = now + 4000;
-  if (food === foods[3]) next.double = now + 5000;
-  if (food === foods[5]) next.shield = true;
+  if (food.name === foods[2].name) next.slow = now + 4000;
+  if (food.name === foods[3].name) next.double = now + 5000;
+  if (food.name === foods[5].name) next.shield = true;
   if (next.snake.length === size * size)
     return { game: { ...next, apple: null }, effects: ["进食", "填满棋盘"] };
   if (!next.event && (next.snake.length - 3) % 5 === 0 && rng() < 0.4) {
