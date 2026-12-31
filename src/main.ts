@@ -65,9 +65,10 @@ for (const [id, content, title] of [
     byId("receipt").textContent = "";
     if (content === "shop") wardrobe(record);
     sync();
+    // Native modal restoration uses the focused opener, even after touch.
+    byId(id).focus();
     dialog.showModal();
     dialog.scrollTop = 0;
-    dialog.onclose = () => byId(id).focus();
   };
 }
 document.getElementById("cards")!.onclick = (e) => {

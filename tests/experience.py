@@ -40,6 +40,7 @@ with sync_playwright() as pw:
         focused("#guide")
         press("Tab")
         press("Enter")
+        expect(p.locator("#options")).to_be_visible()
         expect(p.locator("#reduceMotion")).to_have_attribute("aria-pressed",str(mode=="reduce").lower())
         if mode in ("mute","reduce"):
             option="#muted" if mode=="mute" else "#reduceMotion"
