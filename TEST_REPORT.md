@@ -248,3 +248,12 @@ cd96e4b3456e71828a092a1b1687b05db9564f384958b6e57e413c31e9dbe0fc dist tree
 main 9c18ad62a75693019c14e5a06d2108a237aaebf4 的工作流与 3a69458 无差异，GitHub 标记 active。D-005 仅覆盖该公开仓库的免费静态试玩与既定最小权限。gh api -X POST repos/joyhhheee/snake-game/pages -f build_type=workflow 返回 HTTP 403 Resource not accessible by integration。复查 has_pages=false，工作流运行数 0。创建失败，未触发依赖 Pages 的部署，手动触发权限未知。未扩权。无线上 URL、截图或 G 结果，仍待最终体验验收。
 
 原测试将任意参数判作单文件，desktop 和 rescue 固定访问 4173。改用显式 --production 并向子脚本转发 URL。将 M5 原样 dist 挂载在本机非默认端口，执行 npm run test:e2e -- --production http://127.0.0.1:4199/snake-game/，Chromium 156.0.8078.79 退出 0。桌面、模拟竖屏和横屏直达与刷新均收到三个 200 且字节一致，无页面错误。mobile、wardrobe、experience、controls、celebration、desktop、rescue、palette 全部通过。随后收紧本机端口匹配，单独复核参数解析，默认、单页、本机生产与目标 HTTPS 模式分别选择 3、1、3、3 个文件，非目标域名拒绝。未以本机结果替代线上测试。
+
+## M6 · 2026-12-31 10:54:09 CST · GitHub 部署成功，线上 G 受阻
+
+用户完成 Pages 设置并手动触发 [run 52889681388](https://github.com/joyhhheee/snake-game/actions/runs/52889681388)。workflow_dispatch 的 main 为 bba393e91d918ccd82b02a40e793883f77ab8a0b，固定游戏源为 1349a5f9bf571f78f8c84a8dba94458c94d4ebe6。
+
+- [build](https://github.com/joyhhheee/snake-game/actions/runs/52889681388/job/163738393792) 成功，25 项通过。02:53:49 UTC 日志显示 dist.sha256: OK，打包清单仅 index.html、assets/index-CpbZS668.js、assets/index-Z5I8I3cV.css。本地三个 SHA-256 复算与 M5 表一致，树摘要 cd96e4b3456e71828a092a1b1687b05db9564f384958b6e57e413c31e9dbe0fc 与构建门槛相同。
+- github-pages 制品 18298143772，GitHub API 报告 ZIP SHA-256 为 98d1868be2bb52bb31bfd2f715fdd963064bbbd14d5e5c8c4b6cfede148307e6。归档转入工作区遇 403，未独立解包。
+- [deploy](https://github.com/joyhhheee/snake-game/actions/runs/52889681388/job/163738498785) 成功。github-pages 部署 8975460458 状态 success，时间 02:54:09 UTC。Pages API 和部署状态均返回 https://joyhhheee.github.io/snake-game/ 。
+- Chromium 156.0.8078.79，执行 npm run test:e2e -- --production https://joyhhheee.github.io/snake-game/ 两次，首个 Page.goto 均报 net::ERR_TUNNEL_CONNECTION_FAILED。curl 对首页和两个资源也未建立 HTTPS，CONNECT 隧道返回 403，未收到源站响应。不能据此判断站点故障。线上字节、刷新、页面异常、键盘、滑动、暂停、结算、购买重载均未验证，无线上截图。真机、Safari 与负责人最终体验待确认。未重发。
