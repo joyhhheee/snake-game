@@ -22,6 +22,7 @@ with sync_playwright() as pw:
         p.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         p.on("requestfailed", lambda r: errors.append(r.url))
         p.on("response", lambda r: responses.append(r))
+        p.route("**/*", lambda route: route.continue_())  # disable HTTP cache on reload
         p.add_init_script("Math.random=()=>0")
         for visit in [lambda: p.goto(url), p.reload]:
             responses.clear()
@@ -30,7 +31,7 @@ with sync_playwright() as pw:
             assert p.url == url and not errors, errors
             assert {r.url for r in responses} == set(files), responses
             for r in responses:
-                assert r.status == 200 and r.body() == files[r.url].read_bytes(), r.url
+                assert r.status == 200 and r.body() == files[r.url].read_bytes(), (r.status, r.url)
         if not standalone and name == "desktop":
             p.click("#closet")
             expect(p.locator("#cards img")).to_have_count(7)
