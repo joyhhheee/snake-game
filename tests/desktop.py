@@ -26,7 +26,9 @@ with sync_playwright() as pw:
         press("s")
         if seed:
             expect(page.locator("#reason")).to_have_text("撞到自己 · 新纪录")
-            expect(page.locator("#score")).to_have_text("得分 20 · 长度 5")
+            expect(page.locator("#score")).to_have_text("得分 25 · 长度 5")
+            expect(page.locator("#round")).to_have_text("本局 +2 币")
+            expect(page.locator("#effects")).to_contain_text("连击 2 +5")
             click("再来一局")
             expect(page.locator("#score")).to_have_text("得分 0 · 长度 3")
             print("PASS self collision and replay")

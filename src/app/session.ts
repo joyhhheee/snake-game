@@ -10,7 +10,7 @@ export class Session {
 
   constructor(
     public best: number,
-    private save: (best: number) => void,
+    private save: (best: number, coins: number) => void,
     private rng: () => number,
   ) {}
 
@@ -31,9 +31,14 @@ export class Session {
     this.game = { ...this.game, queue: [] };
   }
   resume(now: number) {
-    if (this.phase !== "PAUSED") return;
+    if (this.phase !== "PAUSED" || this.game.safe.length) return;
     this.last = now;
     this.phase = "RUNNING";
+  }
+  rescue(d: Direction, now: number) {
+    if (this.phase !== "PAUSED" || !this.game.safe.includes(d)) return;
+    this.game = { ...this.game, direction: d, safe: [] };
+    this.resume(now);
   }
   steer(d: Direction) {
     if (this.phase === "RUNNING") this.game = turn(this.game, d);
@@ -46,14 +51,16 @@ export class Session {
       const duration = interval(this.game);
       if (this.remainder < duration) break;
       this.remainder -= duration;
+      const previousCoins = this.game.coins;
       const { game, effects } = step(this.game, this.rng);
       this.game = game;
       for (const effect of effects) {
-        if (effect === "apple") {
-          if (game.score > this.best) {
-            this.best = game.score;
-            this.save(this.best);
-          }
+        if (effect === "护身") {
+          this.remainder = 0;
+          this.pause();
+        } else if (effect === "进食") {
+          this.best = Math.max(this.best, game.score);
+          this.save(this.best, game.coins - previousCoins);
         } else {
           this.reason = effect;
           this.phase = effect === "填满棋盘" ? "WON" : "LOST";
