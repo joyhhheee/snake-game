@@ -45,7 +45,7 @@ document.getElementById("cards")!.onclick = (e) => {
   )
     return;
   record.select(skin, true);
-  if(record.changed())dialog.close();
+  if (record.changed()) dialog.close();
   refresh();
 };
 document.getElementById("rescue")!.onclick = (e) => {

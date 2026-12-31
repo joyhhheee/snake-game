@@ -73,7 +73,7 @@ export function turn(g: Game, d: Direction): Game {
 export function interval(g: Game) {
   return (
     Math.max(100, 180 - Math.floor((g.snake.length - 3) / 5) * 10) *
-    (g.elapsed < g.slow ? 1.25 : 1)
+    (g.slow > 0 && g.elapsed < g.slow ? 1.25 : 1)
   );
 }
 
