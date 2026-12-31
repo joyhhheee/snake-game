@@ -368,8 +368,7 @@ dialog img {
   overflow: hidden;
   top: 0;
 }
-.paper,
-.float {
+.paper {
   position: fixed;
   pointer-events: none;
 }
@@ -380,13 +379,7 @@ dialog img {
   animation: fall 1.5s ease-in forwards;
 }
 .float {
-  bottom: 12%;
-  left: 12%;
-  padding: 4px 10px;
-  background: #fff3c4;
-  color: #763c14;
-  border-radius: 15px;
-  animation: rise 0.65s ease-out forwards;
+  animation: rise 0.45s ease-out;
 }
 @keyframes fall {
   to {
@@ -394,9 +387,10 @@ dialog img {
   }
 }
 @keyframes rise {
-  to {
-    transform: translateY(-38px);
-    opacity: 0;
+  30% {
+    transform: translateY(-2px);
+    background: #fff3c4;
+    color: #763c14;
   }
 }
 @media (min-width: 801px) and (min-height: 541px) and (pointer: fine) {
@@ -438,4 +432,8 @@ dialog img {
     width: 1px;
     overflow: hidden;
   }
+}
+
+#pause:focus-visible {
+  outline-offset: 1px;
 }

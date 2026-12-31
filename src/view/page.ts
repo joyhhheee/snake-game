@@ -126,12 +126,10 @@ export function bite(combo: number) {
     220,
   );
   if (combo < 2) return;
-  const label = document.createElement("b");
-  label.className = "float";
-  label.ariaHidden = "true";
-  label.textContent = combo + " 连击！";
-  document.body.append(label);
-  setTimeout(() => label.remove(), 660);
+  const label = element("effects");
+  label.classList.remove("float");
+  void label.offsetWidth;
+  label.classList.add("float");
 }
 export function celebrate() {
   for (let i = 0; i < 28; i++) {
@@ -242,7 +240,8 @@ export function render(s: Session, record: RecordPort) {
     return;
   }
   eventName = event;
-  document.querySelectorAll(".paper,.float").forEach((el) => el.remove());
+  element("effects").classList.remove("float");
+  document.querySelectorAll(".paper").forEach((el) => el.remove());
   if (s.phase === "WON" && !record.data.reduceMotion) celebrate();
 
   previous = s.phase;
