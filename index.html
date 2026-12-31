@@ -2,7 +2,10 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <link rel="icon" href="data:," />
     <title>小蛇吃吃吃</title>
   </head>
@@ -13,32 +16,42 @@
           width="640"
           height="640"
           aria-label="20 × 20 棋盘，左上角为 (0,0)"
-          >小蛇与苹果的位置见旁边说明。</canvas
+          >小蛇与食物的位置见旁边说明。</canvas
         >
       </div>
       <aside>
         <header>
           <h1>小蛇吃吃吃</h1>
-          <div>最高分 <strong id="best"></strong></div>
+          <div>
+            最高分 <strong id="best"></strong> · <span id="wallet"></span>
+          </div>
           <div id="score"></div>
           <p id="notice" role="alert"></p>
-          <section id="RUNNING" hidden><button id="pause">暂停</button></section>
+          <section id="RUNNING" hidden>
+            <button id="pause">暂停</button>
+          </section>
+          <div id="effects"></div>
+          <div id="banner" role="status"></div>
         </header>
         <section id="HOME">
-          <p>每颗苹果得 10 分，长一格。<br />避开墙壁和自己的身体。</p>
-          <button id="start">开始游戏</button>
+          <p>首颗苹果 10 分，吃一颗长一格。<br />避开墙壁和自己的身体。</p>
+          <button id="start">开始游戏</button><button id="closet"></button>
         </section>
         <section id="PAUSED" hidden>
           <h2>已暂停</h2>
+          <div id="rescue" role="status"></div>
           <button id="resume">继续</button><button id="restart">重新开始</button
           ><button id="leave">返回首页</button>
         </section>
         <section id="end" hidden>
           <h2 id="reason" role="status"></h2>
+          <div id="round"></div>
           <button id="again">再来一局</button
           ><button id="home">返回首页</button>
         </section>
-        <p class="help">盘内滑动 / 十字键<br />方向键 / WASD 转向<br />P 暂停或继续</p>
+        <p class="help">
+          盘内滑动 / 十字键<br />方向键 / WASD 转向<br />P 暂停或继续
+        </p>
         <small id="position"></small>
       </aside>
       <div class="pad" role="group" aria-label="方向键" hidden>
@@ -48,6 +61,11 @@
         <button id="下" aria-label="向下">↓</button>
       </div>
     </main>
+    <dialog aria-label="衣橱">
+      <form method="dialog"><b id="balance"></b><button>返回</button></form>
+      <div id="cards"></div>
+      <small>仅保存在本设备此站点，清理数据会丢失。</small>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

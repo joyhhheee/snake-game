@@ -7,8 +7,10 @@ body {
 main {
   box-sizing: border-box;
   height: 100dvh;
-  padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right))
-    calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  padding: calc(10px + env(safe-area-inset-top))
+    calc(10px + env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom))
+    calc(10px + env(safe-area-inset-left));
   display: grid;
   grid-template-columns: minmax(144px, 640px) 292px;
   grid-template-rows: minmax(144px, 1fr);
@@ -72,34 +74,63 @@ button:focus-visible {
 #notice {
   color: #962c17;
 }
-.pad, #notice:empty { display: none; }
+.pad,
+#notice:empty {
+  display: none;
+}
 @media (any-pointer: coarse), (max-width: 800px), (max-height: 540px) {
-  body { font: 15px/1.35 system-ui; }
+  body {
+    font: 15px/1.35 system-ui;
+  }
   main {
     grid-template-columns: minmax(144px, 640px) 212px;
     grid-template-rows: minmax(0, 1fr) auto;
     gap: 10px;
   }
-  .board { grid-row: 1 / -1; }
+  .board {
+    grid-row: 1 / -1;
+  }
   aside {
     width: auto;
     padding: 6px;
     text-align: center;
     grid-row: 1 / -1;
   }
-  main:has(.pad:not([hidden])) aside { grid-row: 1; align-self: end; }
-  h1, h2, strong { font-size: 17px; margin: 0; }
-  p { margin: 4px 0; }
-  .help, header:has(#RUNNING:not([hidden])) h1 { display: none; }
-  #HOME::before { content: "盘内滑动或点方向键转向"; }
+  main:has(.pad:not([hidden])) aside {
+    grid-row: 1;
+    align-self: end;
+  }
+  h1,
+  h2,
+  strong {
+    font-size: 17px;
+    margin: 0;
+  }
+  p {
+    margin: 4px 0;
+  }
+  .help,
+  header:has(#RUNNING:not([hidden])) h1 {
+    display: none;
+  }
+  #HOME::before {
+    content: "盘内滑动或点方向键转向";
+  }
   header:has(#RUNNING:not([hidden])) {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
   }
-  #RUNNING { grid-area: 1 / 2 / 3; }
-  #pause { width: 56px; margin: 0; }
-  #notice { grid-column: 1 / -1; }
+  #RUNNING {
+    grid-area: 1 / 2 / 3;
+  }
+  #pause {
+    width: 56px;
+    margin: 0;
+  }
+  #notice {
+    grid-column: 1 / -1;
+  }
   .pad:not([hidden]) {
     display: grid;
     grid-template-columns: repeat(3, 52px);
@@ -108,21 +139,141 @@ button:focus-visible {
     align-self: start;
     touch-action: manipulation;
   }
-  .pad button { margin: 0; font: bold 24px system-ui; }
-  #上, #下 { grid-column: 2; }
-  #左 { grid-column: 1; }
-  #右 { grid-column: 3; }
+  .pad button {
+    margin: 0;
+    font: bold 24px system-ui;
+  }
+  #上,
+  #下 {
+    grid-column: 2;
+  }
+  #左 {
+    grid-column: 1;
+  }
+  #右 {
+    grid-column: 3;
+  }
 }
-@media (orientation: portrait) and (any-pointer: coarse), (orientation: portrait) and (max-width: 800px), (max-width: 440px) {
+@media (orientation: portrait) and (any-pointer: coarse),
+  (orientation: portrait) and (max-width: 800px),
+  (max-width: 440px) {
   main {
     grid-template-columns: minmax(0, 640px);
     grid-template-rows: auto minmax(144px, 1fr) auto;
   }
-  main aside, main:has(.pad:not([hidden])) aside {
+  main aside,
+  main:has(.pad:not([hidden])) aside {
     grid-row: 1;
     max-height: none;
   }
-  .board { grid-row: 2; }
-  #PAUSED, #end { text-wrap: balance; }
-  section:not(#RUNNING) button { width: auto; margin: 8px 4px 0; display: inline-block; }
+  .board {
+    grid-row: 2;
+  }
+  #PAUSED,
+  #end {
+    text-wrap: balance;
+  }
+  section:not(#RUNNING) button {
+    width: auto;
+    margin: 8px 4px 0;
+    display: inline-block;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+dialog {
+  width: min(360px, 85vw);
+  padding: 10px;
+  color: inherit;
+  border-radius: 18px;
+  max-height: 85dvh;
+}
+dialog::backdrop {
+  background: #1237;
+}
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: -10px;
+  background: white;
+  padding: 6px 0;
+}
+dialog form button {
+  width: auto;
+  margin: 0;
+}
+#cards button {
+  text-align: left;
+}
+#cards span {
+  display: inline-block;
+  text-align: center;
+  color: white;
+  vertical-align: middle;
+  margin-right: 10px;
+  border-radius: 20px;
+  border: 2px solid #163d32;
+  width: 42px;
+  height: 26px;
+}
+#cow span {
+  color: black;
+}
+button:disabled {
+  background: #edf0ec;
+  color: #475951;
+  cursor: default;
+}
+#effects,
+#banner {
+  font-size: 14px;
+  grid-column: 1/-1;
+}
+#banner {
+  font-weight: bold;
+  color: #73331d;
+}
+#notice {
+  margin: 0;
+}
+aside {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 540px) {
+  aside {
+    font: 13px/1.2 system-ui;
+  }
+  aside strong,
+  #effects,
+  #banner {
+    font-size: 13px;
+  }
+  #position {
+    font-size: 11px;
+  }
+  #PAUSED button {
+    display: inline-block;
+    width: auto;
+    margin: 8px 4px 0;
+  }
+  header:has(#RUNNING:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  main:has(.pad:not([hidden])) aside {
+    padding: 3px;
+    align-self: center;
+  }
+  #position {
+    display: block;
+    line-height: 1.1;
+  }
+  #effects,
+  #banner {
+    font: 12px/1.2 system-ui;
+  }
 }

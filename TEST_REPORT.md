@@ -4,7 +4,7 @@
 
 云端 git rev-parse --show-toplevel 返回 /workspace/nake-game，git status -sb 为 No commits yet on work，git log -1 提示没有提交。git ls-remote 对 origin 和规范 URL 均退出 0 且无输出。node -v 为 v24.22.3，npm -v 为 11.19.1。GitHub 身份核验见 [进度](STATUS.md)。文档一致性、提交和远端复查见本次交付回执。
 
-## 测试矩阵（M2 回归 A、模拟 B，C–G 待测）
+## 测试矩阵（M3 回归 A、模拟 B，C、D 已测，E–G 待测）
 
 M0 没有应用、依赖或测试脚本。后续每条记录日期、SHA、设备和浏览器版本、种子、步骤、预期、实际、截图或日志、缺陷及复测状态。桌面 Chrome、Firefox、Safari 覆盖 1366×768，手机 iOS Safari、Android Chrome 真机覆盖横竖屏，另模拟 320×568、390×844 及旋转。无真机时标注未测与原因，模拟结果单列，不计为真机通过。外部试玩未安排时同样标注未测。两者不阻断 M4、M5，最终由用户验收。
 
@@ -93,7 +93,7 @@ PASS tail, pause 10s, resume, wall, home, restart and reload
 PASS self collision and replay
 ```
 
-## M2 双端 · 2026-12-31 · 待总指挥复核
+## M2 双端 · 2026-12-31 · 总指挥工程验收通过，PR #2 已合并
 
 M1 PR #1 已合并，起点与远端 main 均为 35e458c95e8c6112a30c9dd1fcf448a98616ae6e。实测代码 0cffd78a3b61517a9c264c9b4dfef6127d451ed5，之后仅更新文档。Linux、Node 24.22.3、npm 11.19.1、Python Playwright 1.62.0、无头 Chromium 156.0.8078.79。
 
@@ -138,3 +138,36 @@ PASS 390
 14fdafe0750b12a6298997214aa951e6e54a707df9d8931159151027cac06247  Snake-M2-dist.zip
 c6c5fb10d9e6d0b8436dd072112f20da67805aa7fc638961ff5c75aec30d89ca  Snake-M2.html
  ```
+
+## M3 · 2026-12-31 · 待总指挥复核
+
+基线 e27cf2601da510a0f7f5854a6e2a6e997375247d，实测代码 01b822a7314ddccc5ba586d9f7886a80312f8673。Linux 云端，Node 24.22.3、npm 11.19.1、Python Playwright 1.62.0、无头 Chromium 156.0.8078.79。入口 http://127.0.0.1:4173/snake-game/ 。
+
+|命令|退出码|实测|
+|---|---|---|
+|npm ci --cache /tmp/m3npm|0|42 包，保留 esbuild 脚本警告，无权限变更|
+|npm run typecheck|0|无类型错误|
+|npm test|0|25/25，原 12 项与新增 13 项|
+|npm run build|0|Vite 7.3.8，生成 HTML、CSS、JS|
+|npm run preview -- --host 127.0.0.1|运行中|生产子路径页面、重载及资源可用|
+|python tests/desktop.py|0|A 2/2，1366×768，含真实暂停 10 秒|
+|python tests/mobile.py|0|B 2/2，320×568 与 390×844 往返旋转、模拟隐藏、缩放|
+|python tests/rescue.py|0|1/1，568×320，.478、.95 后恒 0，苹果后金桃心，55 分 4 币，撞墙暂停，P 和左键无效，点上到 (19,8)|
+|python tests/wardrobe.py|0|D 7/7，四种视口及三种异常|
+|python -m http.server 4180 --bind 127.0.0.1 --directory /workspace/scratch/m3|运行中|独立 HTML 内联生产 CSS 和 JS|
+|python tests/mobile.py http://127.0.0.1:4180/Snake-M3.html|0|2/2|
+|python tests/wardrobe.py http://127.0.0.1:4180/Snake-M3.html|0|7/7|
+|unzip -t Snake-M3-dist.zip|0|3/3 完整，snake-game/ 下与生产预览同源文件|
+
+A/B 随机序列不变。A 第二条 0.435 后恒 0，第二颗仍在 (12,8)，两苹果基础分 20 加连击 5，精确断言改为 25 分长 5，追加连击及本局 2 币检查。原单次保存断言增加金币参数。B 恒 0，保留原断言。布局检测按钮可点击且不盖盘面，320 竖屏运行初始盘宽 283.75，390 为 370，横屏分别 300、370 CSS px。
+
+C 固定序列命中 0/.35/.55/.70/.82/.92 至各档上界前，六档分币、PRD 0/4/8 秒为 70 分 4 币、连击封顶、4/6 秒及各定时效果截止 ±1 ms、刷新与并存通过。.39 触发，.40 不触发，0、1/3、2/3 分别触发三事件，校验首次补生、跳过掷骰、不追换和到期重掷。护身、旧尾、困死、暂停冻结、速度下限、满盘不抽取通过。
+
+D 在上述四个横竖屏视口从首页点衣橱，未见横向溢出，纵向滚动可点击极光与返回。29 币差 1 禁购，30 币取消不扣，双击只扣一次。860 币购买逐次重载余额 830/770/670/520/300/0，七款免费切换，极光开局苹果入账 1。另页改档暂停禁继续，原值保留。损坏 JSON、未知版本及拒写保留原值、常显提示且内存加币。单测另验拒读、白名单去重、严格字段回退、饱和和写前冲突。
+
+初次 npm ci 默认缓存不可写退出 254，改临时缓存通过。衣橱脚本首次退出 1，单页上下文无法开第二标签，改显式创建上下文。后续两入口各 6/7 后退出 1，Playwright 直接执行注入函数，改为包裹赋值后两入口复测通过。python tests/mobile.py file:///workspace/scratch/m3/Snake-M3.html 退出 1，ERR_BLOCKED_BY_ADMINISTRATOR，直开未验证。无真机、系统后台、Firefox、Safari 或外部试玩证据，满盘仅单测。未公开部署。
+
+SHA-256
+
+- Snake-M3.html fa28346e2f0dff12c0000e3da02b6c834ae8e643de3344c490797e74a05cf6c6
+- Snake-M3-dist.zip 5659c7a147618b001538c94c02c8187ad709063df4bfa142791c68de0ba2663e

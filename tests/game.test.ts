@@ -77,7 +77,7 @@ test("撞墙停止，单次存档，重开保留纪录", () => {
   s.start(0);
   for (let i = 1; i <= 15; i++) s.frame(i * 180);
   expect([s.phase, s.reason, s.game.elapsed]).toEqual(["LOST", "撞墙", 1980]);
-  expect(save).toHaveBeenCalledExactlyOnceWith(10);
+  expect(save).toHaveBeenCalledExactlyOnceWith(10, 1);
   s.start(3000);
   expect(s.game).toEqual(initial());
   expect(s.openingBest).toBe(10);
