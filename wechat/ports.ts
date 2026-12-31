@@ -12,27 +12,40 @@ export const record = profile(() => ({
   },
 }));
 
-let audio: WechatMinigame.InnerAudioContext | undefined;
-export function stop() {
+type Cue = "bite" | "loss" | "buy";
+const channels = new Map<Cue, WechatMinigame.InnerAudioContext>();
+function discard(cue: Cue, node: WechatMinigame.InnerAudioContext) {
+  if (channels.get(cue) !== node) return;
+  channels.delete(cue);
   try {
-    audio?.stop();
+    node.destroy();
   } catch {
-    audio = undefined;
+    /* platform already disposed */
   }
 }
-export function bite() {
+export function stop() {
+  for (const [cue, node] of channels) {
+    try {
+      node.stop();
+    } catch {
+      discard(cue, node);
+    }
+  }
+}
+export function sound(cue: Cue) {
   if (record.data.muted) return;
   try {
-    if (!audio) {
-      audio = wx.createInnerAudioContext();
-      audio.onError(() => {
-        audio?.destroy();
-        audio = undefined;
-      });
-      audio.src = "bite.wav";
-    }
-    audio.play();
+    let node = channels.get(cue);
+    if (!node) {
+      const fresh = wx.createInnerAudioContext();
+      channels.set(cue, fresh);
+      fresh.onError(() => discard(cue, fresh));
+      fresh.src = cue + ".wav";
+      node = fresh;
+    } else node.stop();
+    if (channels.get(cue) === node) node.play();
   } catch {
-    audio = undefined;
+    const node = channels.get(cue);
+    if (node) discard(cue, node);
   }
 }
