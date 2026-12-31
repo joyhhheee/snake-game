@@ -1,9 +1,11 @@
 import type { Session } from "../src/app/session";
 import { skins } from "../src/core/skins";
-import { capacity, foods, vectors } from "../src/core/game";
+import { capacity, vectors } from "../src/core/game";
 import type { Button, Layout, Confirm } from "./layout";
 import type { record } from "./ports";
 
+import { treat } from "./treats";
+import { status, type Reward } from "./feedback";
 const ink = "#194737",
   green = "#10614a",
   cream = "#fff9e9";
@@ -14,6 +16,7 @@ export function paint(
   profile: typeof record,
   confirm: Confirm,
   controls: Button[],
+  receipt?: Reward,
 ) {
   const { w, h, mid, top, width, board } = l;
   const { x, y, w: size } = board;
@@ -59,11 +62,17 @@ export function paint(
     c.closePath();
     c.fill();
   }
-  function apple(a: number, b: number, r: number, color: string) {
-    disk(a - r * 0.27, b, r * 0.74, color);
-    disk(a + r * 0.27, b, r * 0.74, color);
-    disk(a + r * 0.28, b - r * 0.8, r * 0.24, green);
-    disk(a - r * 0.42, b - r * 0.22, r * 0.16, "white");
+  function segment(a: number, b: number, r: number, index: number) {
+    disk(a, b, r, ink);
+    const color =
+      skin[0] === "aurora"
+        ? ["#5cdeed", "#8ee6bb", "#b9a6f7"][index % 3]
+        : skin[3];
+    disk(a, b, r * 0.83, color);
+    if (skin[0] === "cow") disk(a + r * 0.26, b - r * 0.23, r * 0.4, "#373744");
+    if (skin[0] === "night") disk(a, b, r * 0.22, "#fff3a2");
+    if (skin[0] === "berry")
+      disk(a - r * 0.23, b - r * 0.23, r * 0.19, "#d9e0ff");
   }
   function face(a: number, b: number, r: number) {
     disk(a, b, r, ink);
@@ -82,11 +91,20 @@ export function paint(
   c.fillStyle = cream;
   c.fillRect(0, 0, w, h);
   if (!l.valid) {
-    label("请竖屏打开", mid, h / 2, 16, ink, Math.max(1, width));
+    h < w
+      ? label("请竖屏打开", mid, h / 2, 16, ink, Math.max(1, width))
+      : label("请扩大游戏窗口", mid, h / 2, 16, ink, Math.max(1, width));
     return;
   }
+  const details = status(g);
+  const motion = !profile.data.reduceMotion;
   const stats = "最高 " + s.best + " · " + profile.data.coins + " 币";
-  label(stats, mid, top + 14, 16);
+  label(
+    !home && !profile.available() ? "仅本次有效 · " + stats : stats,
+    mid,
+    top + 14,
+    16,
+  );
   label(
     home ? "小蛇吃吃吃" : "得分 " + g.score + "   ·   长度 " + g.snake.length,
     mid,
@@ -96,45 +114,34 @@ export function paint(
   const rescue = s.phase === "PAUSED" && g.safe.length > 0 && !confirm;
   const hint = rescue
     ? "护身生效 · 选择下方方向继续"
-    : !profile.available()
-      ? "存档不可用 · 仅本次有效"
-      : home
-        ? skin[1] + "  ·  今天也要吃饱呀"
-        : g.hit?.text ||
-          [
-            g.food.name,
-            g.shield ? "护身 ×1" : "",
-            g.combo > 1 ? g.combo + " 连击" : "",
-            g.bomb ? "避开炸弹" : "",
-          ]
-            .filter(Boolean)
-            .join("  ");
+    : home
+      ? !profile.available()
+        ? "存档不可用 · 仅本次有效"
+        : skin[1] + "  ·  今天也要吃饱呀"
+      : details.headline;
   label(hint, mid, top + 78, 14);
   panel(x - 3, y + 2, size + 6, size + 6, 14, "#9acba1");
   panel(x - 3, y - 3, size + 6, size + 6, 14, green);
   panel(x, y, size, size, 11, "#e4f3d9");
   const unit = size / 20;
   if (home) {
-    for (const [i, j] of [
-      [3, 4],
-      [14, 16],
-      [17, 6],
-      [6, 12],
-      [11, 4],
-      [3, 14],
-      [17, 13],
-    ]) {
-      disk(x + unit * i, y + unit * j, unit * 0.58, "#fffdf0");
-      disk(x + unit * i, y + unit * j, unit * 0.26, "#f7c243");
+    for (const [i, j, name] of [
+      [3, 4, "樱桃"],
+      [8, 3, "星形糖"],
+      [17, 4, "闪电果"],
+      [5, 16, "西瓜"],
+      [11, 16, "葡萄"],
+      [16, 15, "金桃心"],
+    ] as const) {
+      treat(c, name, x + unit * i, y + unit * j, unit * 1.16);
     }
     for (let i = 0; i < 9; i++) {
       const a = x + unit * (3 + i * 1.22),
         b = y + unit * (12 - Math.sin(i * 0.85) * 1.5 - i * 0.36);
-      disk(a, b, unit * (1.05 + i * 0.1), ink);
-      disk(a, b, unit * (0.93 + i * 0.1), skin[3]);
+      segment(a, b, unit * (1.05 + i * 0.1), i);
     }
     face(x + unit * 12.8, y + unit * 8.2, unit * 3);
-    apple(x + unit * 16.4, y + unit * 10.9, unit * 1.24, "#f55755");
+    treat(c, "苹果", x + unit * 16.6, y + unit * 10.6, unit * 1.35);
   } else {
     c.fillStyle = "#daedce";
     for (let i = 0; i < 20; i++)
@@ -142,33 +149,27 @@ export function paint(
         if ((i + j) % 2 && !((i === 0 || i === 19) && (j === 0 || j === 19)))
           c.fillRect(x + i * unit, y + j * unit, unit, unit);
     if (g.apple)
-      apple(
+      treat(
+        c,
+        g.food.name,
         x + (g.apple[0] + 0.5) * unit,
         y + (g.apple[1] + 0.5) * unit,
-        unit * 0.46,
-        [
-          "#ee474b",
-          "#c53966",
-          "#399657",
-          "#884ea0",
-          "#e99518",
-          "#f6bb22",
-          "#24b2bf",
-        ][foods.indexOf(g.food)],
+        unit * (motion ? 0.465 + 0.022 * Math.sin(g.elapsed / 260) : 0.465),
       );
-    if (g.bomb) {
-      const a = x + (g.bomb.cell[0] + 0.5) * unit,
-        b = y + (g.bomb.cell[1] + 0.5) * unit;
-      disk(a, b, unit * 0.48, "#381b3b");
-      label("!", a, b, unit * 0.8, "white");
-    }
+    if (g.bomb)
+      treat(
+        c,
+        "炸弹",
+        x + (g.bomb.cell[0] + 0.5) * unit,
+        y + (g.bomb.cell[1] + 0.5) * unit,
+        unit * 0.47,
+      );
     for (let i = g.snake.length - 1; i >= 0; i--) {
       const [col, row] = g.snake[i],
         a = x + (col + 0.5) * unit,
         b = y + (row + 0.5) * unit;
       if (i) {
-        disk(a, b, unit * 0.5, ink);
-        disk(a, b, unit * 0.4, skin[3]);
+        segment(a, b, unit * 0.5, i);
       } else {
         const [dx, dy] = vectors[g.direction];
         disk(a, b, unit * 0.5, green);
@@ -217,13 +218,33 @@ export function paint(
       size - 30,
     );
   }
-  if (home || running || confirm) {
-    const line = home
-      ? "在棋盘滑动转向"
-      : confirm
-        ? "确认后无法继续本局"
-        : g.event?.name || "滑动转向 · 点按加速";
-    label(line, mid, l.bottom - 87, 16);
+  if (home || confirm)
+    label(home ? "在棋盘滑动转向" : "确认后无法继续本局", mid, l.bottom - 87);
+  if (running) {
+    const age = receipt ? g.elapsed - receipt.at : Infinity;
+    const gain = age < 1000 ? receipt?.text : "";
+    const warning = [details.hazard, g.hit?.text].filter(Boolean).join(" · ");
+    const split = Boolean(warning && gain);
+    const offset = split ? width / 4 : 0;
+    const limit = split ? width / 2 - 4 : width;
+    if (details.event) {
+      panel(mid - width / 2, l.bottom - 117, width, 20, 10, "#ffedb4");
+      label(details.event, mid, l.bottom - 107, 14, "#734309");
+    }
+    if (details.effects) label(details.effects, mid, l.bottom - 87, 14, green);
+    if (warning)
+      label(warning, mid - offset, l.bottom - 67, 14, "#992e2b", limit);
+    if (gain)
+      label(
+        gain,
+        mid + offset,
+        l.bottom - 67 - (motion ? Math.min(age / 220, 3) : 0),
+        14,
+        green,
+        limit,
+      );
+    if (!warning && !gain && !details.effects)
+      label("滑动转向 · 点按加速", mid, l.bottom - 79, 15);
   }
   for (const b of controls) {
     const warm = b.action === "加速" || b.action === "确认";
@@ -242,6 +263,13 @@ export function paint(
       16,
       warm ? "#ffd470" : b.primary ? green : "#e0efda",
     );
+    if (b.action === "加速") {
+      const w = b.w - 28;
+      panel(b.x + 14, b.y + 39, w, 4, 2, "#fff5d5");
+      const fill = (w * g.energy) / capacity;
+      if (fill > 0)
+        panel(b.x + 14, b.y + 39, fill, 4, Math.min(2, fill / 2), green);
+    }
     label(
       value,
       b.x + b.w / 2,

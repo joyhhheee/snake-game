@@ -16,8 +16,10 @@ test("小游戏入口和资源清单", () => {
   );
   assert.deepEqual(readdirSync(path).sort(), [
     "bite.wav",
+    "buy.wav",
     "game.js",
     "game.json",
+    "loss.wav",
   ]);
   assert.equal(readFileSync(path + "bite.wav").toString("ascii", 0, 4), "RIFF");
   assert.doesNotMatch(
@@ -29,13 +31,17 @@ function boot(storage = new Map(), ratio = 4, rolls = []) {
   const events = {},
     labels = [],
     calls = [],
-    frames = [];
+    frames = [],
+    arcs = [];
   let now = 0;
   const ctx = {
     beginPath() {},
     moveTo() {},
+    lineTo() {},
     arcTo() {},
-    arc() {},
+    arc(...args) {
+      arcs.push(args);
+    },
     fill() {},
     stroke() {},
     closePath() {},
@@ -116,6 +122,7 @@ function boot(storage = new Map(), ratio = 4, rolls = []) {
   }
   return {
     info,
+    arcs,
     canvas,
     events,
     labels,
@@ -298,4 +305,183 @@ test("从入口滑动走满 400 格，胜利后重开", () => {
   assert.equal(JSON.parse(p.storage.get("snake-game:profile")).coins, 397);
   p.touch(100);
   assert.equal(p.last(), "加速100%");
+});
+test("三种本地提示音均为独立 PCM，长度与头一致", () => {
+  const tracks = ["bite", "buy", "loss"].map((name) =>
+    readFileSync(path + name + ".wav"),
+  );
+  for (const track of tracks) {
+    assert.equal(track.toString("ascii", 8, 12), "WAVE");
+    assert.equal(track.readUInt32LE(24), 16000);
+    assert.equal(track.readUInt32LE(40), track.length - 44);
+    assert.ok(track.subarray(44).some((n) => n !== 0));
+  }
+  assert.equal(new Set(tracks.map((t) => t.toString("base64"))).size, 3);
+});
+function playScene(reduceMotion, muted) {
+  const free = Array.from({ length: 400 }, (_, i) => i).filter(
+    (i) =>
+      !(i >= 189 && i <= 195) &&
+      Math.abs((i % 20) - 14) + Math.abs(Math.floor(i / 20) - 9) >= 4,
+  );
+  const rolls = [
+    189.5 / 396,
+    0.55,
+    189.5 / 395,
+    0.7,
+    189.5 / 394,
+    0.95,
+    0,
+    (free.indexOf(198) + 0.5) / free.length,
+    189.5 / 392,
+    0.9,
+    0,
+    0.1,
+    189.5 / 391,
+    0.4,
+    0,
+    0,
+  ];
+  const p = boot(
+    new Map([
+      ["snake-game:profile", JSON.stringify({ v: 1, reduceMotion, muted })],
+    ]),
+    2,
+    rolls,
+  );
+  p.touch(80);
+  for (const dt of [180, 180, 180, 180, 225, 225, 150]) p.advance(dt);
+  return p;
+}
+for (const reduced of [true, false])
+  test("组合计时、暂停冻结与炸弹只结算一次，减动=" + reduced, () => {
+    const p = playScene(reduced, reduced);
+    const snapshot = () => p.labels.slice(-9).map(([text]) => text);
+    const initial = snapshot();
+    assert.deepEqual(initial, [
+      "最高 225 · 10 币",
+      "得分 225   ·   长度 8",
+      "樱桃 · 5连击 +20 4秒 · 护身×1",
+      "丰收 · 金币翻倍 8秒",
+      "闪电 2.9秒  减速 3.4秒  双倍 4.7秒",
+      "躲开炸弹 4.7秒",
+      "+100 分  +3 币",
+      "暂停",
+      "闪电100%",
+    ]);
+    assert.equal(
+      p.calls.filter((x) => x === "bite.wav").length,
+      reduced ? 0 : 5,
+    );
+    p.touch(80);
+    p.advance(10000);
+    p.touch(80);
+    assert.deepEqual(snapshot(), initial);
+    p.events.Hide();
+    p.advance(8000);
+    p.events.Show();
+    p.advance(8000);
+    assert.equal(p.last(), "继续");
+    p.touch(80);
+    assert.deepEqual(snapshot(), initial);
+    p.advance(142);
+    assert.ok(snapshot().some((t) => t.includes("+50 分  +2 币")));
+    p.advance(142);
+    assert.ok(snapshot().includes("炸弹 · 尾巴 −2 格"));
+    assert.ok(snapshot().includes("得分 275   ·   长度 7"));
+    assert.ok(snapshot().some((t) => t.includes("护身×1")));
+    p.advance(142);
+    assert.ok(snapshot().includes("得分 275   ·   长度 7"));
+    const data = JSON.parse(p.storage.get("snake-game:profile"));
+    assert.deepEqual([data.best, data.coins], [275, 12]);
+    assert.equal(
+      p.calls.filter((x) => x === "bite.wav").length,
+      reduced ? 0 : 6,
+    );
+  });
+test("减动独立于静音，苹果呼吸动画按逻辑步推进，失败单次播放", () => {
+  for (const reduceMotion of [true, false])
+    for (const muted of [true, false]) {
+      const p = boot(
+        new Map([
+          ["snake-game:profile", JSON.stringify({ v: 1, reduceMotion, muted })],
+        ]),
+      );
+      p.arcs.length = 0;
+      p.touch(90);
+      const radius = p.arcs[0][2];
+      p.arcs.length = 0;
+      p.advance(90);
+      assert.equal(p.arcs.length, 0);
+      p.advance(90);
+      assert.equal(radius === p.arcs[0][2], reduceMotion);
+      for (let i = 0; i < 12; i++) p.advance(180);
+      assert.deepEqual(
+        p.calls.filter((x) => typeof x === "string" && x.endsWith(".wav")),
+        muted ? [] : ["bite.wav", "loss.wav"],
+      );
+    }
+});
+test("幸运星与花雨，固定第五颗事件，逐步显示奖励", () => {
+  for (const [roll, name, amount] of [
+    [0.4, "花雨", 40],
+    [0.8, "幸运星", 50],
+  ]) {
+    const seq = [];
+    for (let i = 1; i <= 5; i++) {
+      if (i === 5) seq.push(0, roll);
+      seq.push(189.5 / (397 - i));
+      if (i !== 5 || roll < 0.66) seq.push(0);
+      if (i === 3) seq.push(0.35);
+    }
+    const p = boot(new Map(), 1, seq);
+    p.touch(90);
+    for (let i = 0; i < 7; i++) p.advance(180);
+    assert.ok(p.labels.slice(-7).some(([t]) => t.includes(name)));
+    if (roll > 0.66)
+      assert.ok(p.labels.slice(-7).some(([t]) => t.includes("星形糖")));
+    p.advance(170);
+    assert.ok(
+      p.labels.slice(-7).some(([t]) => t.includes("+" + amount + " 分")),
+    );
+  }
+});
+test("组合状态文本限定在安全区，警告和得分独立排版", () => {
+  const p = playScene(false, false);
+  Object.assign(p.info, {
+    windowWidth: 260,
+    windowHeight: 520,
+    safeArea: { top: 24, left: 6, right: 252, bottom: 496 },
+  });
+  p.events.WindowResize();
+  assert.equal(p.last(), "请扩大游戏窗口");
+  p.touch(130, 460);
+  assert.equal(p.last(), "请扩大游戏窗口");
+  for (const [w, h] of [
+    [260, 540],
+    [320, 568],
+    [375, 812],
+    [430, 932],
+    [768, 1024],
+  ]) {
+    Object.assign(p.info, {
+      windowWidth: w,
+      windowHeight: h,
+      safeArea: { top: 24, left: 6, right: w - 8, bottom: h - 24 },
+    });
+    p.events.WindowResize();
+
+    p.labels.length = 0;
+    p.touch(w / 2, h - 60);
+    assert.equal(p.labels.length, 9);
+    for (const [text, x, y, max] of p.labels) {
+      assert.ok(
+        x - max / 2 >= 6 && x + max / 2 <= w - 8 && y > 80 && y < h - 24,
+        text,
+      );
+    }
+    const [, x1, , width1] = p.labels[5],
+      [, x2, , width2] = p.labels[6];
+    assert.ok(x1 + width1 / 2 < x2 - width2 / 2);
+  }
 });
