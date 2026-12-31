@@ -2,27 +2,32 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
     <title>小蛇吃吃吃</title>
   </head>
   <body>
     <main>
-      <canvas
-        width="1200"
-        height="1200"
-        aria-label="20 × 20 棋盘，左上角为 (0,0)"
-        >小蛇与苹果的位置见旁边说明。</canvas
-      >
+      <div class="board">
+        <canvas
+          width="640"
+          height="640"
+          aria-label="20 × 20 棋盘，左上角为 (0,0)"
+          >小蛇与苹果的位置见旁边说明。</canvas
+        >
+      </div>
       <aside>
-        <h1>小蛇吃吃吃</h1>
-        <div>最高分 <strong id="best"></strong></div>
-        <div id="score"></div>
-        <p id="notice" role="alert"></p>
+        <header>
+          <h1>小蛇吃吃吃</h1>
+          <div>最高分 <strong id="best"></strong></div>
+          <div id="score"></div>
+          <p id="notice" role="alert"></p>
+          <section id="RUNNING" hidden><button id="pause">暂停</button></section>
+        </header>
         <section id="HOME">
           <p>每颗苹果得 10 分，长一格。<br />避开墙壁和自己的身体。</p>
           <button id="start">开始游戏</button>
         </section>
-        <section id="RUNNING" hidden><button id="pause">暂停</button></section>
         <section id="PAUSED" hidden>
           <h2>已暂停</h2>
           <button id="resume">继续</button><button id="restart">重新开始</button
@@ -33,9 +38,15 @@
           <button id="again">再来一局</button
           ><button id="home">返回首页</button>
         </section>
-        <p>方向键 / WASD 转向<br />P 暂停或继续</p>
+        <p class="help">盘内滑动 / 十字键<br />方向键 / WASD 转向<br />P 暂停或继续</p>
         <small id="position"></small>
       </aside>
+      <div class="pad" role="group" aria-label="方向键" hidden>
+        <button id="上" aria-label="向上">↑</button>
+        <button id="左" aria-label="向左">←</button>
+        <button id="右" aria-label="向右">→</button>
+        <button id="下" aria-label="向下">↓</button>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

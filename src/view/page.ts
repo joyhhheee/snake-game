@@ -2,8 +2,23 @@ import "./style.css";
 import type { Session } from "../app/session";
 import { initial, vectors, size, type Game } from "../core/game";
 const ctx = document.querySelector("canvas")!.getContext("2d")!;
-const cell = ctx.canvas.width / size;
+let current = initial();
+new ResizeObserver(resize).observe(ctx.canvas);
+function resize() {
+  const side = Math.round(ctx.canvas.getBoundingClientRect().width * Math.min(devicePixelRatio, 3));
+  if (side && side !== ctx.canvas.width) {
+    ctx.canvas.width = ctx.canvas.height = side;
+    draw(current);
+  }
+}
+function watchDensity() {
+  resize();
+  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", watchDensity, { once: true });
+}
+watchDensity();
 function draw(g: Game) {
+  current = g;
+  const cell = ctx.canvas.width / size;
   for (let i = 0; i < size * size; i++) {
     const row = Math.floor(i / size);
     ctx.fillStyle = (row + i) % 2 ? "#e3efd9" : "#eff7e7";
@@ -49,6 +64,8 @@ export function render(s: Session, available: boolean, changed: boolean) {
         (g.apple ? " · 苹果 (" + g.apple + ")" : "");
   if (previous === s.phase) return;
   previous = s.phase;
+  ctx.canvas.style.touchAction = s.phase === "RUNNING" ? "none" : "auto";
+  document.querySelector<HTMLElement>(".pad")!.hidden = s.phase !== "RUNNING";
   const panel = s.phase === "WON" || s.phase === "LOST" ? "end" : s.phase;
   document
     .querySelectorAll("section")

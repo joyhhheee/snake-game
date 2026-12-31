@@ -1,3 +1,4 @@
+import { bindTouch } from "./input/touch";
 import { Session } from "./app/session";
 import { profile, key } from "./ports/profile";
 import { command } from "./input/keyboard";
@@ -6,7 +7,11 @@ import { render } from "./view/page";
 const record = profile(() => localStorage);
 const session = new Session(record.best, record.save, Math.random);
 let changed = false;
-const refresh = () => render(session, record.available(), changed);
+const cancelGesture = bindTouch(() => session.phase === "RUNNING", d => session.steer(d));
+const refresh = () => {
+  if (session.phase !== "RUNNING") cancelGesture();
+  render(session, record.available(), changed);
+};
 const start = () => session.start(performance.now());
 const pause = () => {
   session.pause();
@@ -44,6 +49,10 @@ window.addEventListener("keydown", (e) => {
   refresh();
 });
 window.addEventListener("blur", pause);
+window.addEventListener("pagehide", pause);
+document.addEventListener("freeze", pause);
+screen.orientation?.addEventListener("change", pause);
+matchMedia("(orientation: portrait)").addEventListener("change", pause);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pause();
 });
