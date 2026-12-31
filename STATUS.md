@@ -1,5 +1,9 @@
 # 当前进度
 
+## WX3 · 2026-12-31 · Windows 交接核验
+
+原云端 WX3 已结束，停在 WIP 检查点；代码提交 `7e6993ac304bd0d429ef65030a7a46233aef82e5`、云端交接提交 `e19d1cdca28ef731a1e487f55b850f4944be6b0c` 均已推送。已在 Windows 本地检出并跟踪 `origin/wx/closet`，核验 HEAD 与远端一致，工作树干净。云端自动恢复及后续开发调度暂停；项目管理和进度监控保留。外部 CLI 包装器已验证可执行，首次只读模型调用实际使用外部 Provider，但返回 HTTP 502（上游暂不可用），没有执行开发任务。外部余额未知。待外部接口正常、无同任务在运行后，从对应本地会话恢复。详见 [HANDOFF.md](HANDOFF.md)。
+
 ## WX3 · 2026-12-31 15:33 CST · WIP 迁移检查点
 
 用户要求停止云端开发，转交 Windows 本地 codex-ext。基线 main 26f6ba05ce542b2a6ad99c6de26d1496d525acf4，独立分支 origin/wx/closet，代码及测试提交 7e6993ac304bd0d429ef65030a7a46233aef82e5。未验收，不合并，无 PR。保留 WX2，未发布。

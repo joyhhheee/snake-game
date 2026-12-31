@@ -382,3 +382,9 @@ npm run wx:test
 ## WX3 · 迁移前 WIP，未通过验收
 
 首次 wx:build 出现 layout.ts 联合类型多余分隔符，已修正。随后 npm run wx:test 构建通过，原入口 15/15。新增 7 项后使用同一构建运行 node --test wechat/entry.smoke.mjs，22 项中 21 通过、1 失败。逐款解锁测试首笔确认页预期“余额 860 → 830 币”，实际“余额 860 币 → 830 币”，断言中断，未验证该测试后续全部步骤。未修改该失败用例。Node Canvas 临时模拟查看 260×520 和 375×812，未做完整布局验收。未重跑本阶段根类型检查或 Vitest，未实测微信工具和真机。
+
+## Windows 交接复核 · 2026-12-31
+
+- 实查云端 WX3 任务已完成安全停止；远端 `origin/wx/closet` 指向 `e19d1cdca28ef731a1e487f55b850f4944be6b0c`，本地已检出相同提交、工作树无改动。此为 Git 检查点核验，不是功能测试。
+- Windows PowerShell 可执行，Codex CLI 0.180.0；在正常授权的 Windows PowerShell 环境实测 `codex-ext --version` 成功。通过外部 Provider 发起一次只读 STATUS 验证，返回 HTTP 502 Bad Gateway / Upstream service temporarily unavailable，未完成读取模型响应、未修改游戏代码。未确认余额。未改变模型、账户、密钥或安全设置。
+- 功能结果沿用上节真实云端 WIP 测试：构建通过，生成入口 21/22，购买余额文字断言失败；WX3 未重新执行全量 Vitest、根类型检查和完整布局验收。微信开发者工具/真机/实际音效均待验证。不能以调用验证或 Git 同步作为功能验收。
