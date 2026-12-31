@@ -6,6 +6,8 @@ import type { record } from "./ports";
 
 import { treat } from "./treats";
 import { status, type Reward } from "./feedback";
+import type {Menu} from "./menu"
+import {paintMenu} from "./menuPaint"
 const ink = "#194737",
   green = "#10614a",
   cream = "#fff9e9";
@@ -16,7 +18,7 @@ export function paint(
   profile: typeof record,
   confirm: Confirm,
   controls: Button[],
-  receipt?: Reward,
+  receipt?: Reward,menu?:Menu,
 ) {
   const { w, h, mid, top, width, board } = l;
   const { x, y, w: size } = board;
@@ -62,21 +64,21 @@ export function paint(
     c.closePath();
     c.fill();
   }
-  function segment(a: number, b: number, r: number, index: number) {
+  function segment(a: number, b: number, r: number, index: number,skinColor=skin) {
     disk(a, b, r, ink);
     const color =
-      skin[0] === "aurora"
+      skinColor[0] === "aurora"
         ? ["#5cdeed", "#8ee6bb", "#b9a6f7"][index % 3]
-        : skin[3];
+        : skinColor[3];
     disk(a, b, r * 0.83, color);
-    if (skin[0] === "cow") disk(a + r * 0.26, b - r * 0.23, r * 0.4, "#373744");
-    if (skin[0] === "night") disk(a, b, r * 0.22, "#fff3a2");
-    if (skin[0] === "berry")
+    if (skinColor[0] === "cow") disk(a + r * 0.26, b - r * 0.23, r * 0.4, "#373744");
+    if (skinColor[0] === "night") disk(a, b, r * 0.22, "#fff3a2");
+    if (skinColor[0] === "berry")
       disk(a - r * 0.23, b - r * 0.23, r * 0.19, "#d9e0ff");
   }
-  function face(a: number, b: number, r: number) {
+  function face(a: number, b: number, r: number,skinColor=skin) {
     disk(a, b, r, ink);
-    disk(a, b, r * 0.92, skin[3]);
+    disk(a, b, r * 0.92, skinColor[3]);
     for (const d of [-1, 1]) {
       disk(a + d * r * 0.4, b - r * 0.12, r * 0.27, "white");
       disk(a + d * r * 0.4 + r * 0.04, b - r * 0.1, r * 0.15, ink);
@@ -96,7 +98,14 @@ export function paint(
       : label("请扩大游戏窗口", mid, h / 2, 16, ink, Math.max(1, width));
     return;
   }
-  const details = status(g);
+  if(home&&menu?.page){
+ paintMenu(c,l,menu,profile,controls,{label,panel,preview:(look,a,b,r)=>{
+ for(let i=0;i<4;i++)segment(a+(i-3)*r*.95,b+Math.sin(i*1.6)*r*.22,r*.68,i,look)
+ face(a+r*1.38,b,r,look)
+ }})
+ return
+ }
+ const details = status(g);
   const motion = !profile.data.reduceMotion;
   const stats = "最高 " + s.best + " · " + profile.data.coins + " 币";
   label(
@@ -117,7 +126,7 @@ export function paint(
     : home
       ? !profile.available()
         ? "存档不可用 · 仅本次有效"
-        : skin[1] + "  ·  今天也要吃饱呀"
+        : skin[1] + "  ·  在棋盘滑动转向"
       : details.headline;
   label(hint, mid, top + 78, 14);
   panel(x - 3, y + 2, size + 6, size + 6, 14, "#9acba1");
@@ -218,8 +227,7 @@ export function paint(
       size - 30,
     );
   }
-  if (home || confirm)
-    label(home ? "在棋盘滑动转向" : "确认后无法继续本局", mid, l.bottom - 87);
+  if(confirm) label("确认后无法继续本局",mid,l.bottom-87);
   if (running) {
     const age = receipt ? g.elapsed - receipt.at : Infinity;
     const gain = age < 1000 ? receipt?.text : "";
