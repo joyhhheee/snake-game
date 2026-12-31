@@ -336,3 +336,15 @@ GitHub API 返回公开仓库 1518844216，默认分支 main，has_pages 为 tru
 - [运行 52917928479](https://github.com/joyhhheee/snake-game/actions/runs/52917928479) completed / success。[构建 163830873436](https://github.com/joyhhheee/snake-game/actions/runs/52917928479/job/163830873436) 固定源码 a435d9a7920ba6977134178bacd64013f1f7af43。CLI 日志下载重定向受限，经 GitHub 连接器读取真实构建日志，36/36 通过，树摘要 067fc620ec29f2a3edba79310b77df12e9f2d86da367c3187e286c7b21208253 校验 dist.sha256: OK。
 - [发布 163830978290](https://github.com/joyhhheee/snake-game/actions/runs/52917928479/job/163830978290) success。GitHub 部署 8978807704 success，旧部署 8975460458 inactive。
 - [公开入口](https://joyhhheee.github.io/snake-game/) 在当前环境 curl CONNECT 403，复查仍为 403。python tests/e2e.py --production 在首次导航 ERR_TUNNEL_CONNECTION_FAILED。未能核对线上三文件字节、转向、加速、暂停、存档。此前本地回归见上文。无游戏故障证据，未回滚或重复触发。
+
+## V1.1 · 2026-12-31 14:46–14:47 CST · 线上桌面冒烟
+
+总指挥在授权的 Dot 云浏览器 Chrome（版本未取得）独立访问[公开入口](https://joyhhheee.github.io/snake-game/)。以下为现场观察，线上 G 仅部分覆盖。
+
+1. 首页保留 V1.0 存档，最高 10 分、1 币、薄荷芽。页面引用 index-FM2vsxH1.js 和 index-Bah5dK7n.css，与 V1.1 清单文件名一致，未逐字节核对线上三文件。
+2. 开局加速 100%、长度 3，蛇头 (9,9) 向右。点击加速后显示“加速中 92%”，按钮为 pressed。首苹果后蛇头 (12,9)，得分 10、长度 4、钱包 2 币。点击暂停成功。
+3. 继续后按 Space 激活加速，显示 96% 且按钮为 pressed。按 P 暂停成功。刷新回首页，最高分 10、钱包 2 币。
+4. 玩法说明显示闪电果 20 分、2 币，回满能量并自动加速 3 秒。炸弹 5 秒消失，缩尾最多 2 格，最短时扣最多 10 分。仅核对文字，本次未触发两种道具。
+5. 返回首页开新局，按 ArrowUp 后蛇头 (10,8) 向上，按 P 暂停成功，随后重载。日志仅观察到 chrome-extension:// 元数据错误，未观察到游戏来源错误。
+
+本次未验证线上购买成功、手机触屏模拟、真机、实际听感或读屏。原 Codex 环境隧道 403 记录仍有效，不能据此认定站点故障。本次归档未重测。
