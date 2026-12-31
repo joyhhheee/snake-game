@@ -1,5 +1,9 @@
 # 验收记录
 
+## WX3 · Windows 本地复测 · 2026-12-31
+
+Windows，Node 24.22.1、npm 11.19.1。npm ci 首次代理超时，授权重试成功。原 npm run wx:test 21/22，860 币点蜜桃显示「余额 860 币 → 830 币」，预期漏单位。1f916ec 改用整串相等。npm run typecheck 成功、npm test 46/46、npm run wx:test 27/27。六次逐笔扣至 0、重触、重载、差一币、坏档降级、静音减动、满盘通过。260×520、320×568、375×812、430×932、768×1024 模拟触摸衣橱、设置及四页帮助并检查文字中心安全区。字形边缘、实际听感及真机未测。
+
 ## M0 初检实测
 
 云端 git rev-parse --show-toplevel 返回 /workspace/nake-game，git status -sb 为 No commits yet on work，git log -1 提示没有提交。git ls-remote 对 origin 和规范 URL 均退出 0 且无输出。node -v 为 v24.22.3，npm -v 为 11.19.1。GitHub 身份核验见 [进度](STATUS.md)。文档一致性、提交和远端复查见本次交付回执。
