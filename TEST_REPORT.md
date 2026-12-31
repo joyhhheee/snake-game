@@ -4,7 +4,7 @@
 
 云端 git rev-parse --show-toplevel 返回 /workspace/nake-game，git status -sb 为 No commits yet on work，git log -1 提示没有提交。git ls-remote 对 origin 和规范 URL 均退出 0 且无输出。node -v 为 v24.22.3，npm -v 为 11.19.1。GitHub 身份核验见 [进度](STATUS.md)。文档一致性、提交和远端复查见本次交付回执。
 
-## 测试矩阵（M1 执行 A，其余待测）
+## 测试矩阵（M2 回归 A、模拟 B，C–G 待测）
 
 M0 没有应用、依赖或测试脚本。后续每条记录日期、SHA、设备和浏览器版本、种子、步骤、预期、实际、截图或日志、缺陷及复测状态。桌面 Chrome、Firefox、Safari 覆盖 1366×768，手机 iOS Safari、Android Chrome 真机覆盖横竖屏，另模拟 320×568、390×844 及旋转。无真机时标注未测与原因，模拟结果单列，不计为真机通过。外部试玩未安排时同样标注未测。两者不阻断 M4、M5，最终由用户验收。
 
@@ -92,3 +92,49 @@ e93310d4f977418a09d4084b6f494ba19c10bd118d37c13e5f11f75edb0613b0  dist/assets/in
 PASS tail, pause 10s, resume, wall, home, restart and reload
 PASS self collision and replay
 ```
+
+## M2 双端 · 2026-12-31 · 待总指挥复核
+
+M1 PR #1 已合并，起点与远端 main 均为 35e458c95e8c6112a30c9dd1fcf448a98616ae6e。实测代码 0cffd78a3b61517a9c264c9b4dfef6127d451ed5，之后仅更新文档。Linux、Node 24.22.3、npm 11.19.1、Python Playwright 1.62.0、无头 Chromium 156.0.8078.79。
+
+|命令|退出码|结果|
+|---|---|---|
+|npm ci --cache /tmp/m2npm|0|42 包，同 M1 的 esbuild 脚本提示|
+|npm run typecheck|0|无类型错误|
+|npm test|0|12/12，含滑动阈值及比例边界|
+|npm run build|0|Vite 7.3.8，生成 HTML、JS、CSS|
+|python tests/desktop.py|0|A 2/2|
+|python tests/mobile.py|0|B 2/2|
+|unzip -t Snake-M2-dist.zip|0|dist 三文件完整|
+
+以 npm run preview -- --host 127.0.0.1 提供 /snake-game/。无 pageerror 或测试捕获的 HTTP 错误。
+
+- A 沿用 M1 两组种子及 1366×768 真实时间步骤，实际通过首苹果、进旧尾、键盘暂停 10 秒、继续、撞墙、重开、刷新保纪录、自撞与再来一局。
+- B 随机恒 0，模拟时钟逐帧读 DOM。CDP 触屏丢捕获、17 px、等轴、反向、取消、双指后仍到 (10,9) 向右。滑动 (20,-26)、双点左、键盘 S 后依次 (10,8)、(9,8)、(8,8)，再点下、右回 (9,9)。点上后旋转暂停，继续仍右行。模拟隐藏和恢复，10 秒不动。CDP 页面比例放大至 2 再复原，转回竖屏暂停，继续吃苹果得 10 分、撞墙、再来一局成功。
+- 首页、运行、暂停和结算检查按钮 ≥48×48、中心命中、在视口内且与棋盘不相交。320×568 DPR 2 运行棋盘 283.75 px，568×320 为 300 px。390×844 DPR 4 及反转均 370 px，背板按上限 3 绘制。详见下方日志。
+- 调试中固定时长可能遗漏动画帧，改为逐帧等坐标。320 竖屏暂停时继续按钮宽 46.02 px 导致退出 1，补最小宽度后复测通过。无头冻结命令未触发暂停，切标签仍可见，相关试跑退出 1，环境无 xvfb-run。最终 B 通过模拟 document.hidden 和 visibilitychange 检查处理逻辑。未验证真实系统后台、物理旋转、双指缩放、刘海屏安全区、iOS Safari、Android 真机及其他浏览器。Codex 后续有设备时复测，无已知阻断缺陷。
+- 单文件预览内联同一构建的 JS/CSS。file:// 两脚本均退出 1（ERR_BLOCKED_BY_ADMINISTRATOR），未验证双击。仅放单文件于本机 HTTP 4180，桌面脚本只替换入口，移动脚本传入 URL，各退出 0，另通过 2+2 流程。服务只收到 HTML 请求。ZIP 按 /snake-game/ 挂载使用。
+
+### 生产预览日志及交付文件 SHA-256
+
+```text
+156.0.8078.79
+PASS tail, pause 10s, resume, wall, home, restart and reload
+PASS self collision and replay
+{'width': 320, 'height': 568} 300
+{'width': 320, 'height': 568} 283.75
+{'width': 568, 'height': 320} 300
+{'width': 568, 'height': 320} 300
+{'width': 320, 'height': 568} 300
+{'width': 320, 'height': 568} 300
+PASS 320
+{'width': 390, 'height': 844} 370
+{'width': 390, 'height': 844} 370
+{'width': 844, 'height': 390} 370
+{'width': 844, 'height': 390} 370
+{'width': 390, 'height': 844} 370
+{'width': 390, 'height': 844} 370
+PASS 390
+14fdafe0750b12a6298997214aa951e6e54a707df9d8931159151027cac06247  Snake-M2-dist.zip
+c6c5fb10d9e6d0b8436dd072112f20da67805aa7fc638961ff5c75aec30d89ca  Snake-M2.html
+ ```

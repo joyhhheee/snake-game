@@ -5,19 +5,33 @@ body {
   font: 18px/1.65 system-ui;
 }
 main {
-  min-height: 100dvh;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  box-sizing: border-box;
+  height: 100dvh;
+  padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: minmax(144px, 640px) 292px;
+  grid-template-rows: minmax(144px, 1fr);
   justify-content: center;
   gap: 32px;
 }
+.board {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
 canvas {
-  width: min(640px, 94vw, 90dvh);
-  border: 3px solid;
+  width: min(640px, 100cqw, 100cqh);
+  aspect-ratio: 1;
+  outline: 3px solid;
   border-radius: 12px;
+  user-select: none;
 }
 aside {
+  align-self: center;
+  box-sizing: border-box;
+  max-height: 100%;
+  overflow: auto;
   width: 244px;
   padding: 22px;
   background: white;
@@ -36,6 +50,7 @@ button {
   width: 100%;
   margin-top: 10px;
   min-height: 48px;
+  min-width: 48px;
   border: 2px solid #163d32;
   background: #fff;
   color: inherit;
@@ -43,7 +58,7 @@ button {
   border-radius: 12px;
   cursor: pointer;
 }
-button:first-of-type {
+section button:first-of-type {
   background: #146249;
   color: white;
 }
@@ -56,4 +71,58 @@ button:focus-visible {
 }
 #notice {
   color: #962c17;
+}
+.pad, #notice:empty { display: none; }
+@media (any-pointer: coarse), (max-width: 800px), (max-height: 540px) {
+  body { font: 15px/1.35 system-ui; }
+  main {
+    grid-template-columns: minmax(144px, 640px) 212px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .board { grid-row: 1 / -1; }
+  aside {
+    width: auto;
+    padding: 6px;
+    text-align: center;
+    grid-row: 1 / -1;
+  }
+  main:has(.pad:not([hidden])) aside { grid-row: 1; align-self: end; }
+  h1, h2, strong { font-size: 17px; margin: 0; }
+  p { margin: 4px 0; }
+  .help, header:has(#RUNNING:not([hidden])) h1 { display: none; }
+  #HOME::before { content: "盘内滑动或点方向键转向"; }
+  header:has(#RUNNING:not([hidden])) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  #RUNNING { grid-area: 1 / 2 / 3; }
+  #pause { width: 56px; margin: 0; }
+  #notice { grid-column: 1 / -1; }
+  .pad:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(3, 52px);
+    gap: 8px;
+    justify-self: center;
+    align-self: start;
+    touch-action: manipulation;
+  }
+  .pad button { margin: 0; font: bold 24px system-ui; }
+  #上, #下 { grid-column: 2; }
+  #左 { grid-column: 1; }
+  #右 { grid-column: 3; }
+}
+@media (orientation: portrait) and (any-pointer: coarse), (orientation: portrait) and (max-width: 800px), (max-width: 440px) {
+  main {
+    grid-template-columns: minmax(0, 640px);
+    grid-template-rows: auto minmax(144px, 1fr) auto;
+  }
+  main aside, main:has(.pad:not([hidden])) aside {
+    grid-row: 1;
+    max-height: none;
+  }
+  .board { grid-row: 2; }
+  #PAUSED, #end { text-wrap: balance; }
+  section:not(#RUNNING) button { width: auto; margin: 8px 4px 0; display: inline-block; }
 }
