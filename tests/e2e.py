@@ -1,12 +1,25 @@
-"""Run serially against vite preview or a served standalone build."""
+"""Run serially against preview, Pages or a served standalone build."""
+import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright, expect
 
-standalone = len(sys.argv) > 1
-url = sys.argv[1] if standalone else "http://127.0.0.1:4173/snake-game/"
+parser = argparse.ArgumentParser()
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("single_file", nargs="?")
+mode.add_argument("--production", metavar="URL")
+args = parser.parse_args()
+standalone = args.single_file is not None
+url = args.production or args.single_file or "http://127.0.0.1:4173/snake-game/"
+if args.production is not None and not (
+    args.production == "https://joyhhheee.github.io/snake-game/"
+    or re.fullmatch(r"http://127[.]0[.]0[.]1:[0-9]+/snake-game/", args.production)
+):
+    parser.error("Expected the approved HTTPS Pages URL or local preview /snake-game/")
+Path("release").mkdir(exist_ok=True)
 files = {url: Path("release/Snake-M5.html" if standalone else "dist/index.html")}
 if not standalone:
     files.update({url + str(f.relative_to("dist")): f for f in Path("dist/assets").glob("*")})
@@ -52,4 +65,4 @@ if not standalone:
     scripts += ["desktop", "rescue", "palette"]
 for script in scripts:
     print(script, flush=True)
-    subprocess.run([sys.executable, f"tests/{script}.py", *sys.argv[1:]], check=True)
+    subprocess.run([sys.executable, f"tests/{script}.py", url], check=True)

@@ -1,5 +1,6 @@
 """Run against a local production preview with Python Playwright and Chromium."""
 from playwright.sync_api import sync_playwright, expect
+import sys
 from shutil import which
 
 with sync_playwright() as pw:
@@ -11,7 +12,7 @@ with sync_playwright() as pw:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
         page.add_init_script(f"let draws = [{seed}]; Math.random = () => draws.shift() ?? 0")
-        page.goto("http://127.0.0.1:4173/snake-game/")
+        page.goto(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/snake-game/")
         click = lambda name: page.get_by_role("button", name=name, exact=True).click()
         press = page.keyboard.press
         position = page.locator("#position")
