@@ -285,3 +285,40 @@ main 9c18ad62a75693019c14e5a06d2108a237aaebf4 的工作流与 3a69458 无差异�
 - 两版四布局均验证切换、失焦、闪电回满、炸弹出现和暂停冻结，命中后 55 分、长度 4、4 币。桌面重复 Space 和手机模拟点按通过。
 - 五布局控件尺寸与间距、购买音效原断言通过。覆盖旋转、多点触控、静音、减动、音频拒绝、缩放、七皮购买、跨标签及异常存储。两版普通与减动通关均为 11860 分、400 格。生产另测桌面碰撞、尾格、暂停重开、护身和配色。
 - 未测真机、非 Chromium 浏览器、实体听感、真实读屏、直接 file 协议、公开站新版及用户最终验收。模拟抽样未覆盖所有随机局面。
+
+## 2026-12-31 · PR #10 合并后复建与发布审批依据
+
+在独立干净工作树核对 HEAD 为 `a435d9a7920ba6977134178bacd64013f1f7af43`，与候选提交 7acf38e 文件树无差异。Node 24.22.3、npm 11.19.1 与 pages.yml 一致。npm ci、npm run typecheck、npm test（4 文件 36/36）、npm run build、dist 特殊文件排除和 python tests/package.py 均通过。HTML 与 ZIP 的 SHA-256 分别匹配上节记录，cmp 与先前本地交付件逐字节相同，无需替换。
+
+按仓库根目录相对路径执行以下命令。保留路径、双空格及行尾换行。
+
+```sh
+find dist -type f | LC_ALL=C sort | xargs sha256sum > "$RUNNER_TEMP/dist.sha256"
+sha256sum "$RUNNER_TEMP/dist.sha256"
+```
+
+V1.1 清单及其 SHA-256（审批用树摘要）如下。
+
+```text
+5fbcd8d4048f1cc6a334c79dd462c9cf836c742a512f7858b85e18128e2ac730  dist/assets/index-Bah5dK7n.css
+2e258aeb2380fa827053ef99c9575f95ba19dad02a119b43ef630a464bc2aebb  dist/assets/index-FM2vsxH1.js
+97212aee24af820c8d4f6d47ce4d9eb41df7060831061d466fff3766d2b8b297  dist/index.html
+```
+
+`067fc620ec29f2a3edba79310b77df12e9f2d86da367c3187e286c7b21208253`
+
+### 仅供审批，未执行发布
+
+1. 待用户 L3 明确授权将上述 V1.1 源和摘要发布至 https://joyhhheee.github.io/snake-game/ 后，独立 PR 仅更新 pages.yml 的 checkout ref、HEAD 断言和清单摘要。保留全部 Action 固定版本、禁用凭据持久化、仓库名与 ID 校验、main 限制、手动触发及并发保护。默认权限为空，构建仅 contents: read，部署仅 pages: write 和 id-token: write，使用现有 github-pages 环境。只上传 dist，保留一天。校验失败即停止。
+2. 获批变更合并后从 main 手动运行，记录 run 与实际部署结果。核对线上三文件字节、刷新、首苹果、加速、暂停及存档。未确认成功前不宣布上线。
+3. 回滚须在明确授权范围内。若新版本发布后异常，独立 PR 恢复三处固定值到下述 V1.0 源与摘要，复核合并后从 main 手动运行，核对旧清单及基础操作。无需重置 main 或清理存档。
+
+当前工作流仍固定 V1.0 源 `1349a5f9bf571f78f8c84a8dba94458c94d4ebe6` 和树摘要 `cd96e4b3456e71828a092a1b1687b05db9564f384958b6e57e413c31e9dbe0fc`。独立检出旧源运行 npm ci、npm run build，同法重算清单，sha256sum -c 通过。
+
+```text
+45a2b955c2e55137e1b721d6028742ea3293f6dc221bbd0d7b48f239831758bd  dist/assets/index-CpbZS668.js
+6a00788baaec53ddfd4a70cdb7b546fa804ca721cdc827485772734f7ec97f45  dist/assets/index-Z5I8I3cV.css
+6e5bd0e3e6a50761e2388f72a224ee6bc5b3526290cc15549b6f11e525ddcaf4  dist/index.html
+```
+
+本轮仅本地复建，未重跑上节浏览器套件，未执行 GitHub Actions、线上验证或真实回滚。真机与用户最终体验待确认。
