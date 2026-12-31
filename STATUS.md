@@ -18,3 +18,7 @@ M1 桌面基础版已实现并完成 [A 组验证](TEST_REPORT.md)，总指挥�
 ## M0 初检历史
 
 初检云配置 nake-game 挂载于 /workspace/nake-game。GitHub 用旧名 joyhhheee/nake-game 和 ID 1518844216 均返回公开仓库 joyhhheee/snake-game。origin 保留旧地址。默认分支元数据为 main，初检远端无引用，本地 work 无提交且仅有 .git。选 main 作为文档根提交分支。提交与推送结果以交付回执为准。
+
+## M2 恢复检查点 · V2.1
+
+m2-mobile 代码 0cffd78a3b61517a9c264c9b4dfef6127d451ed5，验收记录 23cbfaed801b0030d268d73cb8449f6dc7c67389。滑动、虚拟键、布局与暂停已完成。无已知工程阻塞，系统后台及真机未测，云浏览器限制本地文件直开，单页已由本机 HTTP 验证。恢复时核对工作树、远端分支和 PR 状态，见 [测试证据](TEST_REPORT.md) 与 [阶段出口](TASKS.md)。仅待总指挥复核，不重复启动。
