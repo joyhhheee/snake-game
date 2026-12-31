@@ -242,3 +242,9 @@ cd96e4b3456e71828a092a1b1687b05db9564f384958b6e57e413c31e9dbe0fc dist tree
 - git archive 1349a5f9bf571f78f8c84a8dba94458c94d4ebe6 解包至空目录。Node 24.22.3、npm 11.19.1 执行 npm ci（esbuild 安装脚本提示）、npm audit（0 漏洞）、npm run typecheck、npm test（3 文件 25/25）、npm run build 全部成功。上列三个 dist 文件 SHA-256 逐项相同，树摘要 cd96e4b3456e71828a092a1b1687b05db9564f384958b6e57e413c31e9dbe0fc。
 - 从 actions 官方仓库 releases/latest、commits/{tag}、对应 action.yml 核对[工作流](.github/workflows/pages.yml)中四个版本与完整 SHA、运行入口和制品路径。复合上传步骤内部固定 actions/upload-artifact v7.0.1，提交 043fb46d1a93c77aae656e7c1c64a875d1fc6a0a，与官方标签一致。远端工作流 blob 083df9abe60b77d81d9a90e5304eb3dfcaa56c8a 与本地一致。
 - 等待评审，未运行 Actions 或配置 Pages，无部署 URL、运行链接、线上截图或 G 结果。未重跑线上 A–F，真机、Safari、读屏、听感及最终用户验收未测。
+
+## M6 · PR #6 合并后 · 2026-12-31
+
+main 9c18ad62a75693019c14e5a06d2108a237aaebf4 的工作流与 3a69458 无差异，GitHub 标记 active。D-005 仅覆盖该公开仓库的免费静态试玩与既定最小权限。gh api -X POST repos/joyhhheee/snake-game/pages -f build_type=workflow 返回 HTTP 403 Resource not accessible by integration。复查 has_pages=false，工作流运行数 0。创建失败，未触发依赖 Pages 的部署，手动触发权限未知。未扩权。无线上 URL、截图或 G 结果，仍待最终体验验收。
+
+原测试将任意参数判作单文件，desktop 和 rescue 固定访问 4173。改用显式 --production 并向子脚本转发 URL。将 M5 原样 dist 挂载在本机非默认端口，执行 npm run test:e2e -- --production http://127.0.0.1:4199/snake-game/，Chromium 156.0.8078.79 退出 0。桌面、模拟竖屏和横屏直达与刷新均收到三个 200 且字节一致，无页面错误。mobile、wardrobe、experience、controls、celebration、desktop、rescue、palette 全部通过。随后收紧本机端口匹配，单独复核参数解析，默认、单页、本机生产与目标 HTTPS 模式分别选择 3、1、3、3 个文件，非目标域名拒绝。未以本机结果替代线上测试。
