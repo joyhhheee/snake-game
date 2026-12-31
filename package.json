@@ -12,11 +12,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "python tests/e2e.py"
   },
   "devDependencies": {
+    "typescript": "5.9.3",
     "vite": "7.3.8",
-    "vitest": "4.1.12",
-    "typescript": "5.9.3"
+    "vitest": "4.1.12"
   }
 }

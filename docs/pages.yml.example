@@ -1,0 +1,43 @@
+# Inert. Replace all placeholders with reviewed immutable commits before use.
+name: Approved Pages release
+on: workflow_dispatch
+permissions: {}
+concurrency: pages
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'joyhhheee/snake-game'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@CHECKOUT_SHA
+        with:
+          ref: APPROVED_SOURCE_SHA
+          persist-credentials: false
+      - uses: actions/setup-node@SETUP_NODE_SHA
+        with:
+          node-version: '24.22.3'
+      - run: |
+          test "$(git rev-parse HEAD)" = APPROVED_SOURCE_SHA
+          npm install -g npm@11.19.1
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+          find dist -type f | LC_ALL=C sort | xargs sha256sum > "$RUNNER_TEMP/dist.sha256"
+          echo "APPROVED_TREE_DIGEST  $RUNNER_TEMP/dist.sha256" | sha256sum -c -
+      - uses: actions/upload-pages-artifact@UPLOAD_SHA
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@DEPLOY_SHA
