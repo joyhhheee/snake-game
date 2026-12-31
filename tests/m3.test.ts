@@ -30,17 +30,17 @@ function eat(
     return draws.shift()!;
   }).game;
 }
-test("权重半开区间、六档奖励", () => {
-  const bounds = [0, 0.35, 0.55, 0.7, 0.82, 0.92, 1];
-  for (let i = 0; i < 6; i++) {
+test("权重半开区间、七档奖励", () => {
+  const bounds = [0, 0.322, 0.506, 0.644, 0.7544, 0.8464, 0.92, 1];
+  for (let i = 0; i < 7; i++) {
     for (const r of [bounds[i], bounds[i + 1] - Number.EPSILON])
       expect(eat(0, 180, {}, [0.99999, r])).toMatchObject({
         apple: [19, 19],
         food: foods[i],
       });
     expect(eat(i, 180)).toMatchObject({
-      score: [10, 15, 20, 25, 30, 40][i],
-      coins: [1, 1, 2, 2, 5, 3][i],
+      score: [10, 15, 20, 25, 30, 40, 20][i],
+      coins: [1, 1, 2, 2, 5, 3, 2][i],
     });
   }
 });
@@ -96,6 +96,7 @@ test("效果刷新、并存、护身不叠加", () => {
   expect(eat(5, 1000, { shield: true })).toMatchObject({ shield: true });
 });
 const fifth: Partial<Game> = {
+  eaten: 4,
   snake: Array.from({ length: 7 }, (_, i) => [9 - i, 9]),
 };
 test("触发边界，三种事件下一颗生效，幸运星不追换", () => {

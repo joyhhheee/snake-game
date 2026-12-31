@@ -100,6 +100,11 @@ document.getElementById("rescue")!.onclick = (e) => {
   if (d && !record.changed()) session.rescue(d, performance.now());
   refresh();
 };
+function boost() {
+  if (!record.changed()) session.toggleBoost();
+  refresh();
+}
+byId("boost").onclick = boost;
 const actions = {
   start,
   pause,
@@ -120,6 +125,18 @@ for (const [id, action] of Object.entries(actions)) {
   };
 }
 window.addEventListener("keydown", (e) => {
+  if (
+    e.code === "Space" &&
+    !e.altKey &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.isComposing &&
+    (session.phase === "RUNNING" || e.repeat)
+  ) {
+    e.preventDefault();
+    if (!e.repeat) boost();
+    return;
+  }
   const input = command(e);
   if (!input || record.changed()) return;
   if (

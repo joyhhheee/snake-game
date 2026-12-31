@@ -20,7 +20,7 @@ if args.production is not None and not (
 ):
     parser.error("Expected the approved HTTPS Pages URL or local preview /snake-game/")
 Path("release").mkdir(exist_ok=True)
-files = {url: Path("release/Snake-M5.html" if standalone else "dist/index.html")}
+files = {url: Path("release/Snake-V1.1-RC.html" if standalone else "dist/index.html")}
 if not standalone:
     files.update({url + str(f.relative_to("dist")): f for f in Path("dist/assets").glob("*")})
 
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
         p.close()
     browser.close()
 
-scripts = ["mobile", "wardrobe", "experience", "controls", "celebration"]
+scripts = ["boost", "mobile", "wardrobe", "experience", "controls", "celebration"]
 if not standalone:
     scripts += ["desktop", "rescue", "palette"]
 for script in scripts:

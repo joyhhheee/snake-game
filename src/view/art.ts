@@ -36,9 +36,22 @@ function dot(
   if (outline) c.stroke();
 }
 const star = "M16 2 L21 11 31 13 24 20 25 30 16 25 7 30 8 20 1 13 11 11Z";
+export const bomb = sprite((c) => {
+  shape(c, "M16 11 Q17 2 26 5");
+  dot(c, 26, 5, 4, "#ff6046", true);
+  dot(c, 15, 19, 11, "#392843", true);
+  c.strokeStyle = "#fff4cc";
+  c.lineWidth = 3;
+  shape(c, "M15 13 V20");
+  dot(c, 15, 25, 1.8, "#fff4cc");
+});
 export const fruit = foods.map(({ name }) =>
   sprite((c) => {
     switch (name) {
+      case "闪电果":
+        dot(c, 16, 16, 14, "#72deef", true);
+        shape(c, "M17 2 L6 19 H14 L12 30 L26 12 H18 L21 2Z", "#ffeb54");
+        break;
       case "苹果":
         shape(c, "M16 11 Q13 5 12 3");
         shape(c, "M16 9 Q16 1 25 2 Q25 10 16 9", "#70ce64");

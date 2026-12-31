@@ -24,10 +24,11 @@ export function sound(kind: "eat" | "buy" | "loss") {
   if (!audio || audio.state !== "running") return;
   try {
     const loss = kind === "loss";
+    const origin = audio.currentTime;
     for (const delay of kind === "buy" ? [0, 0.1] : [0]) {
       const node = audio.createOscillator(),
         gain = audio.createGain();
-      const start = audio.currentTime + delay,
+      const start = origin + delay,
         end = start + (loss ? 0.21 : 0.09);
       node.frequency.setValueAtTime(
         loss ? 210 : kind === "buy" ? 910 : 520,

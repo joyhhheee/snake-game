@@ -25,8 +25,16 @@ export class Session {
   home() {
     this.phase = "HOME";
   }
+  toggleBoost() {
+    if (this.phase !== "RUNNING" || this.game.lightning || !this.game.energy)
+      return;
+    const duration = interval(this.game);
+    this.game = { ...this.game, boosting: !this.game.boosting };
+    this.remainder *= interval(this.game) / duration;
+  }
   pause() {
     if (this.phase !== "RUNNING") return;
+    if (this.game.boosting) this.toggleBoost();
     this.phase = "PAUSED";
     this.game = { ...this.game, queue: [] };
   }

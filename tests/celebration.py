@@ -21,6 +21,8 @@ for i, target in enumerate(route[4:], 1):
     free = sorted(set(range(400))-occupied)
     rolls.extend([(free.index(target)+.5)/len(free),0])
 
+    if i%3==0: rolls.append(.99)  # no hazard on the full-board fixture
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("chromium"))
     for reduced in [False,True]:

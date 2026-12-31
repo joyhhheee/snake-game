@@ -1,6 +1,6 @@
 import "./style.css";
-import { fruit, snake } from "./art";
-import { foods } from "../core/game";
+import { bomb, fruit, snake } from "./art";
+import { capacity, foods } from "../core/game";
 
 import type { Session } from "../app/session";
 import { initial, size, type Game } from "../core/game";
@@ -66,11 +66,20 @@ function draw(g: Game) {
       [7, 17],
       [9, 3],
       [12, 12],
+      [4, 9],
     ];
     treats.forEach(([x, y], i) => ctx.drawImage(fruit[i], x - 1, y - 1, 2, 2));
     ctx.restore();
     return;
   }
+  if (g.bomb)
+    ctx.drawImage(
+      bomb,
+      g.bomb.cell[0] * cell,
+      g.bomb.cell[1] * cell,
+      cell,
+      cell,
+    );
   if (g.apple)
     ctx.drawImage(
       fruit[foods.indexOf(g.food)],
@@ -97,7 +106,14 @@ const notes = [
   "基础分翻倍 5 秒",
   "高额金币",
   "护身一次，最多一次",
+  "回满能量，自动加速 3 秒",
 ];
+const warning = document.createElement("p");
+warning.innerHTML =
+  '<img alt="" src="' +
+  bomb.toDataURL() +
+  '"><span>躲开炸弹 · 5 秒消失<br>缩短最多 2 格，已是 3 格则扣最多 10 分。护身不抵挡。</span>';
+element("legend").append(warning);
 foods.forEach(({ name, points, coins }, i) => {
   const row = document.createElement("p");
   row.innerHTML =
@@ -185,11 +201,23 @@ export function render(s: Session, record: RecordPort) {
 
   const g = s.game;
   const time = (end: number) => Math.ceil((end - g.elapsed) / 100) / 10 + "秒";
+  const boost = element("boost");
+  boost.setAttribute("aria-pressed", String(g.boosting || !!g.lightning));
+  boost.setAttribute("aria-disabled", String(!!g.lightning || !g.energy));
+  boost.textContent =
+    (g.lightning ? "闪电" : g.boosting ? "加速中" : "加速") +
+    " " +
+    Math.floor((g.energy / capacity) * 100) +
+    "%";
+  boost.style.setProperty("--energy", (g.energy / capacity) * 100 + "%");
   element("round").textContent = "本局 +" + g.coins + " 币";
   element("effects").textContent =
     s.phase === "HOME"
       ? ""
       : [
+          g.bomb ? "避开炸弹 " + time(g.bomb.until) : "",
+          g.hit?.text,
+          g.lightning ? "闪电加速 " + time(g.lightning) : "",
           g.combo
             ? "连击 " +
               g.combo +
@@ -222,7 +250,7 @@ export function render(s: Session, record: RecordPort) {
   ctx.canvas.setAttribute(
     "aria-label",
     s.phase === "HOME"
-      ? skin[1] + "与六种食物"
+      ? skin[1] + "与七种食物"
       : "20 × 20 棋盘，左上角为 (0,0)",
   );
   element("position").textContent =
@@ -232,6 +260,7 @@ export function render(s: Session, record: RecordPort) {
         g.snake[0] +
         ") 向" +
         g.direction +
+        (g.bomb ? " · 炸弹 (" + g.bomb.cell + ")" : "") +
         (g.apple ? " · " + g.food.name + " (" + g.apple + ")" : "");
   const event = g.event?.name ?? "";
   if (previous === s.phase) {
@@ -263,7 +292,7 @@ export function render(s: Session, record: RecordPort) {
   element("reason").textContent =
     s.reason +
     (s.phase === "WON" ? "，胜利！" : "") +
-    (g.score > s.openingBest ? " · 新纪录" : "");
+    (s.best > s.openingBest ? " · 新纪录" : "");
   element("live").textContent =
     panel === "end"
       ? element("reason").textContent + "，得分 " + g.score

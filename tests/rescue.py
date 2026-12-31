@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("chromium"))
     p = browser.new_page(viewport=dict(width=568,height=320),has_touch=True,is_mobile=True)
-    p.add_init_script("let seq=[.478,.95];Math.random=()=>seq.shift()??0")
+    p.add_init_script("let seq=[.478,.89];Math.random=()=>seq.shift()??0")
     p.goto(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/snake-game/")
     p.tap("#start")
     expect(p.locator("#effects")).to_contain_text("护身")
