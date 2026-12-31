@@ -63,3 +63,7 @@ PR #10 已合并至 a435d9a7920ba6977134178bacd64013f1f7af43。docs/v1.1-ready �
 ## V1.1 · D-008 已授权，待总指挥核对合并及发布指令
 
 release/v1.1-pages 基于 PR #11 合并点 07bacea7086bd444d58baed84cdbda3a03bebd46。仅替换工作流内两处源码 SHA 和一处清单摘要。保留手动触发、全部 Action 固定版本及校验、默认空权限、构建 contents: read 和部署 pages: write、id-token: write。本阶段未触发部署。
+
+## V1.1 · D-008 发布成功，待线上体验核验
+
+PR #12 已合并，运行 52917928479 与部署 8978807704 成功。docs/v11-run 保存[证据](TEST_REPORT.md)。网络隧道限制线上验证，勿重复发布。用户尚未最终验收。
